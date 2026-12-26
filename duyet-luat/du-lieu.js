@@ -12,7 +12,7 @@ const GOI = [
       'Lá này bị tráo cho ai thì người đó mang vai đã chép.',
       'Lá này nằm giữa bàn rồi mới về tay ai thì chỉ là Dân Làng.']],
     ['soi', 'Ma Sói', 'Werewolf', 'soi', 'nhan', 'Các Sói nhận mặt nhau. Chỉ có một Sói thì được xem một lá giữa bàn.'],
-    ['theosoi', 'Kẻ Theo Sói', 'Minion', 'soi', 'nhan', 'Biết ai là Sói, Sói không biết mình. Mình chết thay mà không Sói nào chết thì phe Sói vẫn thắng.', [
+    ['theosoi', 'Kẻ Phản Bội', 'Minion', 'soi', 'nhan', 'Biết ai là Sói, Sói không biết mình. Mình chết thay mà không Sói nào chết thì phe Sói vẫn thắng.', [
       'Thường chỉ một người chết, nên mình chết là Sói thắng.',
       'Có hai trường hợp Sói chết cùng: hai người bằng phiếu cao nhất, hoặc Thợ Săn kéo theo. Khi đó Dân thắng.',
       'Không ai là Sói: mình thắng nếu có người khác chết. Chỉ mình chết thì không ai thắng.'
@@ -162,7 +162,7 @@ const HOI = [
   ['q-songuoi', 'One Night cho tối đa bao nhiêu người?', 'Luật gốc ghi 10. Càng đông thì đêm càng dài và càng khó suy luận.', ['20 người', '16 người', '10 người như luật gốc']],
   ['q-chat', 'Chat chữ hoạt động thế nào?', 'Chat bị khóa ban đêm, để không ai nhắn trong lúc cả làng nhắm mắt.', ['Mở khi có người ở xa', 'Luôn mở, kể cả khi cả nhóm ngồi cùng bàn', 'Chỉ có câu soạn sẵn và biểu cảm']],
   ['q-chatrieng', 'Có kênh chat riêng không?', 'Dành cho Nhiều Night: Sói bàn nhau ban đêm, người chết nói chuyện với nhau.', ['Có cả kênh Sói và kênh người chết', 'Chỉ kênh người chết', 'Không có kênh riêng']],
-  ['q-theosoi', 'Không ai là Sói, chỉ Kẻ Theo Sói bị giết?', 'Wiki ghi Dân chỉ thắng khi giết được Sói, hoặc khi không có Sói và không ai chết. Nhưng trang Kẻ Theo Sói lại nói lúc này họ đóng vai Sói.', ['Không ai thắng', 'Dân thắng, vì Kẻ Theo Sói đang đóng vai Sói']],
+  ['q-theosoi', 'Không ai là Sói, chỉ Kẻ Phản Bội bị giết?', 'Wiki ghi Dân chỉ thắng khi giết được Sói, hoặc khi không có Sói và không ai chết. Nhưng trang Kẻ Phản Bội lại nói lúc này họ đóng vai Sói.', ['Không ai thắng', 'Dân thắng, vì Kẻ Phản Bội đang đóng vai Sói']],
   ['q-hetgio', 'Tới lượt ban đêm mà không kịp chọn?', 'Mỗi vai có khoảng 10 giây.', ['Coi như bỏ qua, riêng việc bắt buộc thì app chọn ngẫu nhiên', 'App luôn chọn ngẫu nhiên', 'Chờ tới khi chọn xong']],
   ['q-quantoa', 'Người giữ Quan Tòa cũng nằm trong nhóm bằng vote?', 'Lúc đó họ được tự quyết định mạng mình.', ['Vẫn được chọn, và được chọn người khác', 'Mất quyền, không ai chết']]
 ];
@@ -176,9 +176,9 @@ const CANH = [
   ['c-chandoi', 'Kẻ Chán Đời được toại nguyện', ['soi', 'chandoi', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 0]],
   ['c-cungchet', 'Kẻ Chán Đời và Sói cùng chết', ['soi', 'chandoi', 'trom', 'dan'], [1, 0, 0, 1]],
   ['c-thosan', 'Thợ Săn kéo theo Sói', ['soi', 'thosan', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 2]],
-  ['c-theosoi', 'Kẻ Theo Sói chết thay', ['soi', 'theosoi', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 0]],
+  ['c-theosoi', 'Kẻ Phản Bội chết thay', ['soi', 'theosoi', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 0]],
   ['c-nham', 'Không có Sói, giết nhầm', ['matngu', 'tientri', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 2]],
-  ['c-theosoithoat', 'Không có Sói, Kẻ Theo Sói thoát', ['theosoi', 'tientri', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 0]]
+  ['c-theosoithoat', 'Không có Sói, Kẻ Phản Bội thoát', ['theosoi', 'tientri', 'trom', 'dan', 'dan'], [1, 0, 1, 1, 0]]
 ];
 // Những gì đã chốt với user ngày 24/12/2026, hiện ngay dưới từng mục.
 const CHOT = {

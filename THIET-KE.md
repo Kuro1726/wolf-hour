@@ -61,7 +61,7 @@ Chơi được từ 25/12/2026. File trong `game/`: `phong-nd.mjs` (luật và n
 
 Theo bộ **Ultimate Werewolf (Ted Alspach, Bézier Games), bộ Mỹ**, user chốt ngày 25/12/2026. Không tìm được cuốn luật của bản Deluxe, nên đọc hai bản cùng dòng trên RulesPal: [Ultimate Edition](https://www.rulespal.com/ultimate-werewolf-ultimate-edition/rulebook) và [bản mới nhất](https://www.rulespal.com/ultimate-werewolf/rulebook), thêm [trang vai của fandom](https://board-games.fandom.com/wiki/Ultimate_Werewolf/Roles).
 
-Vai, ngoài Dân và Ma Sói: Tiên Tri, Tiên Tri Tập Sự, Bảo Vệ, Phù Thủy, Thợ Săn, Cupid, Hội Kín (2 lá), Trưởng Làng (phiếu tính 2), Hoàng Tử (bị treo thì lộ mặt và sống), Gã Lì (bị cắn thì tối hôm sau mới chết), Kẻ Bệnh (Sói cắn phải thì đêm sau không cắn được), Người Máu Sói (Dân, soi ra Sói), Bán Sói, Sói Con, Kẻ Theo Sói, Kẻ Chán Đời. Già Làng và Kẻ Ngốc thuộc bộ Pháp nên không thêm.
+Vai, ngoài Dân và Ma Sói: Tiên Tri, Tiên Tri Tập Sự, Bảo Vệ, Phù Thủy, Thợ Săn, Cupid, Hội Kín (2 lá), Trưởng Làng (phiếu tính 2), Hoàng Tử (bị treo thì lộ mặt và sống), Gã Lì (bị cắn thì tối hôm sau mới chết), Kẻ Bệnh (Sói cắn phải thì đêm sau không cắn được), Người Máu Sói (Dân, soi ra Sói), Bán Sói, Sói Con, Kẻ Phản Bội, Kẻ Chán Đời. Già Làng và Kẻ Ngốc thuộc bộ Pháp nên không thêm.
 
 Thêm 11 vai ngày 25/12/2026, user bảo lấy từ Ultimate Werewolf (tên tiếng Việt do tôi đặt):
 
@@ -91,7 +91,7 @@ Phòng chờ cộng điểm từng vai để báo bộ bài đang lệch về ph
 
 Tôi tự chọn, chờ user xác nhận:
 
-- Thứ tự gọi: Cupid, cặp đôi, Hội Kín, Kẻ Theo Sói, Giang Hồ (đêm đầu), Thầy Tế, Bảo Vệ, Ma Sói, Tiên Tri, Thám Tử, Bà Đồng, Pháp Sư Sói, Phù Thủy, Pháp Sư Câm, Giáo Chủ, Kẻ Gây Rối. Vai đã chết vẫn được gọi, thời gian chờ ngẫu nhiên, để không lộ.
+- Thứ tự gọi: Cupid, cặp đôi, Hội Kín, Kẻ Phản Bội, Giang Hồ (đêm đầu), Thầy Tế, Bảo Vệ, Ma Sói, Tiên Tri, Thám Tử, Bà Đồng, Pháp Sư Sói, Phù Thủy, Pháp Sư Câm, Giáo Chủ, Kẻ Gây Rối. Vai đã chết vẫn được gọi, thời gian chờ ngẫu nhiên, để không lộ.
 - Sói bằng số người còn lại là thắng ngay. Cả bầy chọn khác nhau thì lấy người được chọn nhiều nhất, bằng nhau thì bốc thăm. Hết giờ mà chưa chọn thì app chọn hộ.
 - Phù Thủy thấy ai bị cắn khi còn bình cứu, được tự cứu và tự đầu độc, dùng được cả hai bình trong một đêm.
 - Ban ngày: cãi nhau (tự động 3 đến 5 phút), chỉ tay, người bị chỉ nhiều nhất được 45 giây biện hộ, rồi cả làng chọn treo hay tha. Hòa phiếu thì mặc định không treo ai, chủ phòng đổi được. Tắt được bước biện hộ.

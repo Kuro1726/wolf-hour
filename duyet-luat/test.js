@@ -8,7 +8,7 @@ const X = (vai, phieu) => { const r = O.xetThang(vai, phieu); return [r.ketQua, 
 const ca = [
   ['Sói chết', ['soi', 'dan', 'dan'], [1, 0, 0], ['Dân thắng', '0', '1,2']],
   ['Dân chết, Sói sống', ['soi', 'dan', 'theosoi'], [1, 0, 1], ['Sói thắng', '1', '0,2']],
-  ['Kẻ Theo Sói chết thay', ['soi', 'dan', 'theosoi'], [2, 2, 0], ['Sói thắng', '2', '0,2']],
+  ['Kẻ Phản Bội chết thay', ['soi', 'dan', 'theosoi'], [2, 2, 0], ['Sói thắng', '2', '0,2']],
   ['Vòng tròn, có Sói', ['soi', 'dan', 'dan'], [1, 2, 0], ['Sói thắng', '', '0']],
   ['Vòng tròn, không Sói', ['tientri', 'dan', 'dan'], [1, 2, 0], ['Dân thắng', '', '0,1,2']],
   ['Hòa phiếu, có Sói', ['soi', 'dan', 'dan', 'trom'], [1, 0, 0, 1], ['Dân thắng', '0,1', '1,2,3']],
@@ -17,10 +17,10 @@ const ca = [
   ['Thợ Săn kéo Sói', ['soi', 'thosan', 'dan'], [1, 0, 1], ['Dân thắng', '0,1', '1,2']],
   ['Thợ Săn kéo Thợ Săn kéo Sói', ['thosan', 'thosan', 'soi', 'dan'], [1, 2, 0, 0], ['Dân thắng', '0,1,2', '0,1,3']],
   ['Không Sói, giết nhầm', ['tientri', 'dan', 'dan'], [1, 0, 1], ['Không ai thắng', '1', '']],
-  ['Không Sói, Theo Sói thoát', ['theosoi', 'dan', 'dan'], [1, 0, 1], ['Kẻ Theo Sói thắng', '1', '0']],
-  ['Không Sói, chỉ Theo Sói chết', ['theosoi', 'dan', 'dan'], [1, 0, 0], ['Không ai thắng', '0', '']],
+  ['Không Sói, Phản Bội thoát', ['theosoi', 'dan', 'dan'], [1, 0, 1], ['Kẻ Phản Bội thắng', '1', '0']],
+  ['Không Sói, chỉ Phản Bội chết', ['theosoi', 'dan', 'dan'], [1, 0, 0], ['Không ai thắng', '0', '']],
   ['Không Sói, Chán Đời chết', ['chandoi', 'dan', 'dan'], [1, 0, 0], ['Kẻ Chán Đời thắng', '0', '0']],
-  ['Không Sói, Chán Đời chết, có Theo Sói', ['chandoi', 'theosoi', 'dan'], [1, 0, 0], ['Kẻ Theo Sói và Kẻ Chán Đời cùng thắng', '0', '0,1']],
+  ['Không Sói, Chán Đời chết, có Phản Bội', ['chandoi', 'theosoi', 'dan'], [1, 0, 0], ['Kẻ Phản Bội và Kẻ Chán Đời cùng thắng', '0', '0,1']],
   ['Phiếu trống', ['soi', 'dan', 'dan'], [null, null, null], ['Sói thắng', '', '0']]
 ];
 for (const [t, v, p, mong] of ca) assert.deepEqual(X(v, p), mong, t);

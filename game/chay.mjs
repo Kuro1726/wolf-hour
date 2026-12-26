@@ -38,7 +38,7 @@ export class Chay {
       return this.xong();
     }
     if (!this.p || !c.tk || c.tk === 'cho') return;
-    if (m.t === 'goi' && m.s) { let ds = null; try { ds = await this.mt.ice?.(); } catch {} c.gui(JSON.stringify({ t: 'ice', ds })); if (!this.p || !c.tk) return; }
+    if (m.t === 'goi' && m.s) { const j = this.p.nguoi.findIndex(x => x.tk === c.tk); if (j < 0 || !P.duocGoi(this.p, j)) return c.gui('{"t":"khonggoi"}'); let ds = null; try { ds = await this.mt.ice?.(); } catch {} c.gui(JSON.stringify({ t: 'ice', ds })); if (!this.p || !c.tk) return; }
     const i = this.p.nguoi.findIndex(x => x.tk === c.tk); if (i < 0) return;
     if (m.t === 'tin') return this.chuyen(i, m);
     const ai = P.nhan(this.p, i, m, now, rng);

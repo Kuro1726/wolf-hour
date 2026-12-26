@@ -1,23 +1,30 @@
 // Nói chuyện bằng giọng cho người ở xa. Tiếng đi thẳng từ máy này sang máy kia (WebRTC), máy chủ chỉ chuyển lời hẹn nối.
 // Ai được nói cho ai nghe là do máy chủ tính (V.noi). Máy người nói tự ngắt đường tiếng tới người không được nghe, nên bên kia không thể nghe lén.
-function taoVoi({ gui, bao, khiDoi }) {
+function taoVoi({ gui, bao, khiDoi, loiMic }) {
   const STUN = [{ urls: 'stun:stun.cloudflare.com:3478' }], TOI_THU = 5, may = new Map(); // id người chơi -> đường nối
   let V = null, s = null, daVao = false, mo = false, luong = null, ice = STUN, sanIce = false, dangXin = false, tai = null, do_ = null, loaKhoa = false;
   const track = () => { const t = luong?.getAudioTracks()[0]; return t?.readyState === 'live' ? t : null; };
   const toi = () => V?.nguoi[V.toi], duocNoi = () => !!V?.noi?.length, ten = id => V?.nguoi.find(x => x.id === id)?.ten || '';
 
+  // iPhone chỉ cho phát tiếng ở thẻ đã play() ngay trong cú chạm. Người không cho dùng mic cũng phải nghe được, nên mở khóa sẵn cả loạt thẻ lúc bấm Gọi.
+  const theLoa = []; let daMo = false;
+  function moKhoaLoa() {
+    if (daMo) return; daMo = true;
+    try { tai ||= new (window.AudioContext || webkitAudioContext)(); tai.resume(); const im = tai.createMediaStreamDestination().stream; for (let i = 0; i < 14; i++) { const a = new Audio(); a.setAttribute('playsinline', ''); a.srcObject = im; theLoa.push(a); a.play().then(() => { if (a.srcObject === im) a.pause(); }).catch(() => {}); } } catch {}
+  }
+  const phatLoa = c => c.loa?.play().catch(e => { if (e.name === 'NotAllowedError') { loaKhoa = true; khiDoi(); } });
   async function xinMic() {
     try { luong = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-    catch (e) { luong = null; bao(e.name === 'NotFoundError' ? 'Máy này không có mic. Bạn vẫn nghe được.' : 'Chưa cho phép dùng mic. Bạn vẫn nghe được, muốn nói thì bật mic trong cài đặt trình duyệt.'); return false; }
+    catch (e) { luong = null; loiMic(e.name === 'NotFoundError' ? 'khong' : 'chan'); return false; }
     const t = track(); t.onended = () => { if (luong && t === luong.getAudioTracks()[0]) { mo = false; apMic(); khiDoi(); } };
     try { tai ||= new (window.AudioContext || webkitAudioContext)(); tai.resume(); do_ = tai.createAnalyser(); do_.fftSize = 512; tai.createMediaStreamSource(luong).connect(do_); } catch { do_ = null; }
     return true;
   }
   async function bam() { // một nút: chưa vào thì vào, vào rồi thì bật tắt mic
-    if (dangXin) return; dangXin = true;
+    if (dangXin) return; dangXin = true; moKhoaLoa();
     try {
       if (!s) {
-        if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return bao('Trình duyệt này không gọi được. Mở link bằng Chrome hoặc Safari nhé.');
+        if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) return loiMic('cu');
         const cho = V?.ma; mo = await xinMic(); if (!V || V.ma !== cho) return dong();
         s = [...crypto.getRandomValues(new Uint8Array(4))].map(x => x.toString(16).padStart(2, '0')).join(''); daVao = false; sanIce = false; gui({ t: 'goi', s });
       } else if (mo) mo = false; else mo = !!track() || await xinMic();
@@ -28,11 +35,11 @@ function taoVoi({ gui, bao, khiDoi }) {
   function roi() { if (dong()) gui({ t: 'goi', s: null }); khiDoi(); }
   function apMic() { const t = track(), nghe = new Set(V?.noi || []); if (t) t.enabled = mo && duocNoi(); for (const [id, c] of may) { const x = mo && nghe.has(id) ? t : null; if (c.tx && c.tx.sender.track !== x) c.tx.sender.replaceTrack(x).catch(() => {}); } }
 
-  function huy(id) { const c = may.get(id); if (!c) return; may.delete(id); clearTimeout(c.hen); c.pc?.close(); if (c.loa) { c.loa.pause(); c.loa.srcObject = null; } }
+  function huy(id) { const c = may.get(id); if (!c) return; may.delete(id); clearTimeout(c.hen); c.pc?.close(); if (c.loa) { c.loa.pause(); c.loa.srcObject = null; theLoa.push(c.loa); } }
   const chuNoi = c => s > c.s; // hai máy tự biết ai là người mở lời, khỏi hẹn nhau
   function moPc(id, c) {
     clearTimeout(c.hen); c.pc?.close(); const pc = c.pc = new RTCPeerConnection({ iceServers: ice }); c.tx = null; c.tt = 'dang';
-    pc.ontrack = e => { c.loa ||= new Audio(); c.loa.srcObject = new MediaStream([e.track]); c.rx = e.receiver; c.loa.play().catch(() => { if (c.loa) loaKhoa = true; }); };
+    pc.ontrack = e => { c.loa ||= theLoa.pop() || new Audio(); c.loa.srcObject = new MediaStream([e.track]); c.rx = e.receiver; phatLoa(c); };
     pc.onconnectionstatechange = () => {
       if (c.pc !== pc) return; const k = pc.connectionState; clearTimeout(c.hen);
       if (k === 'connected') { c.tt = 'xong'; c.lan = 0; khiDoi(); } else if (k === 'failed') thuLai(id, c, 300); else thuLai(id, c, k === 'disconnected' ? 5000 : 15000);
@@ -79,7 +86,9 @@ function taoVoi({ gui, bao, khiDoi }) {
     for (const [id, c] of may) { const n = c.rx?.getSynchronizationSources?.()[0]; if (n && n.audioLevel > .02 && performance.timeOrigin + now - n.timestamp < 600) lucNoi.set(id, now); }
     return V.nguoi.filter(x => now - (lucNoi.get(x.id) || -1e9) < 700 && (x.id === toi().id || may.has(x.id))).map(x => x.id);
   }
-  addEventListener('click', () => { tai?.resume?.(); if (!loaKhoa) return; loaKhoa = false; for (const c of may.values()) c.loa?.play().catch(() => { loaKhoa = true; }); }, true);
-  return { bam, roi, dong, tin, nhanIce, capNhat, dangNoi, ten, get s() { return s; }, get mo() { return mo; }, get trong() { return !!s; }, duocNoi, get may() { return may; },
+  addEventListener('click', () => { tai?.resume?.(); if (!loaKhoa) return; loaKhoa = false; for (const c of may.values()) phatLoa(c); khiDoi(); }, true);
+  // Có cuộc gọi khác xen vào hay vừa khóa máy thì iPhone dừng loa và ngắt mic. Quay lại trang là nối tiếp.
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !s) return; tai?.resume?.(); for (const c of may.values()) phatLoa(c); setTimeout(async () => { if (!s || !mo || dangXin || !(track()?.muted ?? true)) return; for (const t of luong?.getTracks() || []) t.stop(); dangXin = true; try { mo = await xinMic(); } finally { dangXin = false; } apMic(); khiDoi(); }, 1200); });
+  return { get loaKhoa() { return loaKhoa; }, bam, roi, dong, tin, nhanIce, capNhat, dangNoi, ten, get s() { return s; }, get mo() { return mo; }, get trong() { return !!s; }, duocNoi, get may() { return may; },
     ds: () => (V?.nguoi || []).filter(x => x.goi).map(x => ({ id: x.id, ten: x.ten, tt: x.id === toi().id ? 'toi' : s ? may.get(x.id)?.tt || 'dang' : '' })) };
 }

@@ -4,7 +4,7 @@ const OneNight = (() => {
   const VAI = {
     nhanban: { ten: 'Kẻ Nhân Bản', phe: 'dan' },
     soi: { ten: 'Ma Sói', phe: 'soi' },
-    theosoi: { ten: 'Kẻ Theo Sói', phe: 'soi' },
+    theosoi: { ten: 'Kẻ Phản Bội', phe: 'soi' },
     hoikin: { ten: 'Hội Kín', phe: 'dan' },
     tientri: { ten: 'Tiên Tri', phe: 'dan' },
     trom: { ten: 'Kẻ Trộm', phe: 'dan' },
@@ -28,7 +28,7 @@ const OneNight = (() => {
     vesi: { ten: 'Vệ Sĩ', phe: 'dan' }
   };
   const DAYBREAK = ['linhgac', 'soidau', 'soitri', 'soingu', 'trituc', 'dieutra', 'phepdoi', 'khokhao', 'vachmat', 'gackho', 'vesi'];
-  const SOI = ['soi', 'soidau', 'soitri', 'soingu'], laSoi = v => SOI.includes(v); // Kẻ Theo Sói cùng phe nhưng không phải Sói
+  const SOI = ['soi', 'soidau', 'soitri', 'soingu'], laSoi = v => SOI.includes(v); // Kẻ Phản Bội cùng phe nhưng không phải Sói
   const ten = v => VAI[v].ten;
 
   // Bộ vai gợi ý: số lá luôn bằng số người cộng 3.
@@ -197,7 +197,7 @@ const OneNight = (() => {
     } else {
       lyDo.push('Không ai cầm lá Sói.');
       if (!c.length) { them(v => phe(v) === 'dan'); ketQua = 'Dân thắng'; }
-      else if (co('theosoi') && c.some(i => vai[i] !== 'theosoi')) { them(v => v === 'theosoi'); ketQua = 'Kẻ Theo Sói thắng'; lyDo.push('Người khác đã chết thay.'); }
+      else if (co('theosoi') && c.some(i => vai[i] !== 'theosoi')) { them(v => v === 'theosoi'); ketQua = 'Kẻ Phản Bội thắng'; lyDo.push('Người khác đã chết thay.'); }
       else { ketQua = null; if (!chetVai('chandoi')) lyDo.push('Làng giết nhầm người.'); }
     }
     if (chetVai('chandoi')) {

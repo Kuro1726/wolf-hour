@@ -223,3 +223,15 @@ body[data-lat] .latdem{z-index:5}
 .latxong #canh,.latxong #canh *,body.latxong{transition-duration:.3s!important;transition-delay:0s!important}
 #canh::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#0000 30%,#b02a16aa);transition:opacity .9s}[data-lat=soi] #canh::before{opacity:1;transition-duration:.08s}
 @media(prefers-reduced-motion:no-preference){.latxong #man>[data-k=ndnhac] .lon{animation:latTo .5s cubic-bezier(.2,1.5,.4,1) both}.latxong .mthang{animation:latTo .45s .25s cubic-bezier(.2,1.7,.4,1) both}.latxong #man>[data-k=ndnut]>.hang{animation:hienChu .4s .3s both}@keyframes latTo{from{opacity:0;transform:scale(1.7)}}}
+/* Kết quả: ai vote ai ghi ngay dưới từng người, và trong khung Diễn biến */
+body.m .mng small.mvote{color:var(--chu);font-weight:500}
+body.m[data-pha=ket] .mtron{--cao:min(calc((100cqh - 2*var(--ho) - 142px)/3),calc(100cqw/var(--cot)*1.27),140px)}
+body.m .phu h3{margin:10px 0 2px;font:700 16px/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--vang)}body.m .phu .dsnk>h3:first-child{margin-top:0}
+.aivote>div{padding:8px 0;border-top:1px solid #ffffff1c}.aivote>div:first-child{border:0}.aivote p{margin:0;display:flex;flex-wrap:wrap;gap:0 8px;font-size:18px;color:var(--chu)}.aivote i{font-style:normal;color:var(--mo)}.aivote small{font-size:15px;color:var(--mo)}
+body.m[data-pha=ket] .phu .dsnk{max-height:min(60svh,560px)}
+/* Phòng chờ: ngồi cùng bàn hay ở nơi khác */
+.noiNgoi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+body.m .noiNgoi button{display:grid;justify-items:center;align-content:start;gap:3px;padding:12px 8px;text-align:center;height:auto}.noiNgoi b{font-size:18px}.noiNgoi small{font-size:14.5px;line-height:1.25;font-weight:500;opacity:.85}
+body.m .noiNgoi.chua button{box-shadow:0 0 0 2px var(--vang)}
+body.m #xemla button.chinh{background:var(--vang);color:#1d1503}
+.mvote i{font-style:normal}[style*="--cot:5"] .mvote i{font-size:0}[style*="--cot:5"] .mvote i::before{content:"→ ";font-size:13px}/* bàn đông, chữ vote nhường chỗ cho tên */

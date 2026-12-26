@@ -365,7 +365,7 @@ export function nhan(p, i, m, now, rng) {
   if (kia(p) && p.g && kia(p).TIN.includes(m.t) && !['xem', 'ket'].includes(p.pha)) return kia(p).nhan(p, i, m, now, rng);
   switch (m.t) {
     case 'goi': if (m.s === null && x.goi) { delete x.goi; return 'all'; } if (typeof m.s !== 'string' || !MAGOI.test(m.s) || !duocGoi(p, i)) return null; x.goi = m.s; return 'all';
-    case 'xa': if (!cho) return null; x.xa = !!m.xa; return 'all';
+    case 'xa': if (p.tap || !['cho', 'xem', 'ban', 'ngay', 'nban', 'ket'].includes(p.pha)) return null; x.xa = !!m.xa; return 'all'; // giữa ván vẫn đổi được, trừ lúc đêm và lúc bỏ phiếu
     case 'roi': if (!cho) return null; bo(p, i); return 'all';
     case 'may': return chu && cho && themMay(p) ? 'all' : null;
     case 'tap': return chu && vaoTap(p, i, now, rng) ? 'all' : null;
@@ -423,7 +423,7 @@ const moChat = (p, i) => !p.tap && coXa(p) && (kia(p) && p.g ? !!kia(p).kenh(p, 
 
 // Gọi bằng giọng. Người ở xa ai cũng vào được. Người ngồi ở bàn chỉ một máy (máy làm loa) nối cả bàn, hai máy cạnh nhau là hú.
 const loaCua = p => { const tren = p.nguoi.filter(x => !x.may && !x.xa && !x.mat); return tren.find(x => x.id === p.chu) || tren[0]; };
-const duocGoi = (p, i) => !p.tap && !p.nguoi[i].may && coXa(p) && (p.nguoi[i].xa || loaCua(p) === p.nguoi[i]);
+export const duocGoi = (p, i) => !p.tap && !p.nguoi[i].may && coXa(p) && (p.nguoi[i].xa || loaCua(p) === p.nguoi[i]);
 export const trongGoi = (p, i) => !!p.nguoi[i]?.goi && duocGoi(p, i);
 // Giọng của i có được tới tai j không: theo đúng luật của chat. Đêm và lúc bỏ phiếu im hẳn, kể cả bầy Sói, vì nói thành tiếng là lộ.
 const nghe = (p, i, j) => {

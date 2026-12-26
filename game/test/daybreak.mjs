@@ -35,7 +35,7 @@ thu('Sói Ngủ không thức, không biết đồng bọn', () => { const p = s
   const q = san(['soingu', 'dan', 'dan'], ['soi', 'dan', 'trom']); toi(q, 'soi'); assert.deepEqual(q.dem.v, {}); });
 thu('Thám Tử', () => { let p = san(['dieutra', 'soingu', 'dan', 'dan'], G); toi(p, 'dieutra'); lam(p, 0, { j: 2 }); khong(p, 0, { j: 2 }); lam(p, 0, { j: 1 }); assert.equal(p.dem.v[0].can, null); assert.equal(ON.vaiLa(p.ban.nguoi[0]), 'soi');
   p = san(['dieutra', 'chandoi', 'dan', 'trom', 'soi'], G); toi(p, 'dieutra'); lam(p, 0, { j: 1 }); khong(p, 0, { j: 2 }); toi(p, 'trom'); lam(p, 3, { j: 0 }); assert.equal(ON.vaiLa(p.ban.nguoi[3]), 'chandoi', 'phe đi theo lá Thám Tử'); assert.equal(ON.vaiLa(p.ban.nguoi[0]), 'trom');
-  p = san(['dieutra', 'theosoi', 'dan', 'soi'], G); toi(p, 'dieutra'); lam(p, 0, { j: 1 }); lam(p, 0, { j: 2 }); khong(p, 0, { j: 3 }); assert.equal(ON.vaiLa(p.ban.nguoi[0]), 'dieutra', 'Kẻ Theo Sói không phải Sói');
+  p = san(['dieutra', 'theosoi', 'dan', 'soi'], G); toi(p, 'dieutra'); lam(p, 0, { j: 1 }); lam(p, 0, { j: 2 }); khong(p, 0, { j: 3 }); assert.equal(ON.vaiLa(p.ban.nguoi[0]), 'dieutra', 'Kẻ Phản Bội không phải Sói');
   p = san(['dieutra', 'dan', 'dan', 'soi'], G); toi(p, 'dieutra'); lam(p, 0, { j: 1 }); lam(p, 0, { boQua: true }); });
 thu('Phù Thủy', () => { const p = san(['phepdoi', 'dan', 'soi'], ['trom', 'dan', 'soi']); toi(p, 'phepdoi'); lam(p, 0, { k: 0 }); khong(p, 0, { k: 1 }); lam(p, 0, { j: 0 }); assert.equal(bai(p), 'trom,dan,soi'); assert.equal(p.ban.giua[0].vai, 'phepdoi');
   const q = san(['phepdoi', 'dan', 'soi'], ['trom', 'dan', 'soi']); toi(q, 'phepdoi'); lam(q, 0, { k: 0 }); P.tick(q, P.hen(q), () => 0); assert.notEqual(q.ban.giua[0].vai, 'trom', 'xem rồi hết giờ thì app đổi hộ'); });

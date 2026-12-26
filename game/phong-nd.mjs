@@ -224,7 +224,7 @@ function vaoBan(p, now, rng) {
 }
 const mayNoi = (p, l) => { ghi(p.g, { t: 'noi', i: l.i, a: l.a, ra: l.ra }); };
 // Mức muốn treo j của người máy i. p.nghi là cảm tính riêng, từ 0 đến 1.
-// Đồng bọn mà i biết chắc: bầy Sói với nhau, Kẻ Theo Sói với Sói, hai người Hội Kín.
+// Đồng bọn mà i biết chắc: bầy Sói với nhau, Kẻ Phản Bội với Sói, hai người Hội Kín.
 const quen = (g, i, j) => (laSoi(g, i) && laSoi(g, j)) || g.nk.some(x => (x.t === 'bay' || x.t === 'hoi') && x.i === i && x.ds.includes(j));
 const nghiNgo = (p, i, j) => (kha(p.g, i)[j] - p.g.vai.filter(v => LA_SOI.includes(v)).length / p.g.vai.length) * 6 + p.nghi[i][j] * .5;
 const ghet = (p, i, j) => p.g.cap?.includes(i) && p.g.cap.includes(j) ? -9 : quen(p.g, i, j) ? (p.g.vai[i] === 'hoikin' ? -5 : nghiNgo(p, i, j) - (p.g.vai[i] === 'soidon' ? 0 : .5)) /* Sói bênh nhau lộ liễu là bị đọc ra ngay, nên chỉ hơi nương tay */ : nghiNgo(p, i, j);

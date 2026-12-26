@@ -14,7 +14,7 @@ const X0 = -60, Y0 = 40, W = 720, H = 780;
 function tach(s) {
   const defs = s.match(/<defs>([\\s\\S]*?)<\\/defs>/)[1], a = s.indexOf('<g transform="translate(300 420)">');
   let b = s.indexOf('<g filter="url(#bong)"><path d="M0 726Q150', a); if (b < 0) b = s.indexOf('<path d="M70 742.5', a); if (b < 0) b = s.indexOf('<path d="M70 742', a);
-  // Vệt đỏ sau Kẻ Nhân Bản, bóng tối sau Kẻ Theo Sói, kệ hàng của Người Gác Kho là nền, không phải nhân vật.
+  // Vệt đỏ sau Kẻ Nhân Bản, bóng tối sau Kẻ Phản Bội, kệ hàng của Người Gác Kho là nền, không phải nhân vật.
   const than = s.slice(a, b).replace(/<rect x="0" y="-400" width="320" height="800"[^>]*\\/>/, '').replace(/<rect x="-300" y="-60" width="600" height="300"[^>]*\\/>/, '').replace(/<g opacity=".9">.*?fill="#c9803c" *\\/><\\/g>/, '');
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [X0, Y0, W, H].join(' ') + '" width="' + W + '" height="' + H + '"><defs>' + defs + '<linearGradient id="mo1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="mo2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".1" stop-color="#000" stop-opacity="0"/><stop offset=".9" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="tan" maskUnits="userSpaceOnUse" x="' + X0 + '" y="' + Y0 + '" width="' + W + '" height="' + H + '"><rect x="' + X0 + '" y="' + Y0 + '" width="' + W + '" height="' + H + '" fill="url(#mo1)"/><rect x="' + X0 + '" y="' + Y0 + '" width="' + W + '" height="' + H + '" fill="url(#mo2)"/></mask></defs><g mask="url(#tan)">' + than + '</g></svg>';
 }

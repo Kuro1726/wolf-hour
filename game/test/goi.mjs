@@ -10,6 +10,10 @@ const noi = (p, i) => (P.xem(p, i, 1000).noi || []).map(id => p.nguoi.findIndex(
   assert.equal(P.xem(p, 1, 1000).duocGoi, undefined); P.nhan(p, 4, { t: 'xa', xa: false }, 1000, r); assert.equal(noi(p, 0), '', 'về bàn thì rời cuộc gọi');
   P.nhan(p, 0, { t: 'goi', s: null }, 1000, r); assert.equal(P.xem(p, 0, 1000).noi, undefined);
 }
+{ // Đổi chỗ ngồi giữa ván: ban ngày được, đêm và lúc bỏ phiếu thì không.
+  const p = ban('on', i => i === 1); let now = 1000; assert.equal(P.nhan(p, 0, { t: 'batdau' }, now, r), 'all'); const thu = () => P.nhan(p, 2, { t: 'xa', xa: !p.nguoi[2].xa }, now, r) === 'all', thay = {}; assert(thu()); for (let i = 0; i < 6; i++) P.nhan(p, i, { t: 'san' }, now, r);
+  for (let b = 0; p.pha !== 'ket' && b < 900; b++) { thay[p.pha] = thu(); now = Math.max(now + 200, Math.min(P.hen(p), now + 8000)); P.tick(p, now, r); } assert.deepEqual(thay, { dem: false, ban: true, phieu: false });
+}
 for (const mode of ['on', 'nd', 'hq']) { // Chạy hết ván: đêm, lúc phiếu im hẳn; người chết không bao giờ tới tai người sống.
   let dem = 0, ngay = 0, ma = 0;
   for (let v = 0; v < 25; v++) {
@@ -29,6 +33,8 @@ for (const mode of ['on', 'nd', 'hq']) { // Chạy hết ván: đêm, lúc phi�
 { // Lời hẹn nối: đúng người, đúng cuộc gọi, không lưu vào phòng; rớt mạng giữ cuộc gọi, tải lại trang thì mất.
   const kn = [], mt = { ma: 'TEST', ds: () => kn, luu() {}, hen() {}, xoa() {} }, ch = new Chay(null, mt), mo = i => { const c = { tk: null, nhan: [], gui: s => c.nhan.push(JSON.parse(s)), dong() {} }; kn.push(c); return c; };
   const c = [0, 1, 2].map(mo), g = (i, m) => ch.nhan(c[i], JSON.stringify(m)); for (let i = 0; i < 3; i++) await g(i, { t: 'vao', tk: tk(i), ten: 'N' + i, xa: true, tao: !i });
+  // Người để "Cùng bàn" mà bấm gọi thì phải được báo lại, và không được cấp đường gọi.
+  await g(2, { t: 'xa', xa: false }); await g(1, { t: 'xa', xa: false }); await g(2, { t: 'goi', s: G(2) }); assert(c[2].nhan.some(m => m.t === 'khonggoi') && !c[2].nhan.some(m => m.t === 'ice'), 'từ chối mà không báo'); await g(2, { t: 'xa', xa: true }); await g(1, { t: 'xa', xa: true });
   await g(0, { t: 'goi', s: G(0) }); await g(1, { t: 'goi', s: G(1) }); assert(c[0].nhan.some(m => m.t === 'ice')); const id = ch.p.nguoi.map(x => x.id), tin = i => c[i].nhan.filter(m => m.t === 'tin');
   const sd = { type: 'offer', sdp: 'x'.repeat(5000) }; await g(0, { t: 'tin', den: id[1], s: G(0), cua: G(1), n: 1, sd }); assert.equal(tin(1).length, 1); assert.equal(tin(1)[0].tu, id[0]); assert.equal(tin(0).length + tin(2).length, 0);
   await g(0, { t: 'tin', den: id[2], s: G(0), cua: G(2), sd }); await g(2, { t: 'tin', den: id[1], s: G(2), cua: G(1), sd }); await g(0, { t: 'tin', den: id[1], s: G(5), cua: G(1), sd }); await g(0, { t: 'tin', den: id[1], s: G(0), cua: G(1), sd: { type: 'bậy' } }); await g(0, { t: 'tin', den: '__proto__', s: G(0) });

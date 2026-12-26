@@ -39,7 +39,7 @@ const kho = { lay(k) { try { return localStorage.getItem(k); } catch { return nu
 // ?may=2 mở thêm một người chơi trên cùng trình duyệt, để thử một mình.
 const HO = 'wolfhour' + (new URLSearchParams(location.search).get('may') || '');
 const tk = (() => { let t = kho.lay(HO + '-tk'); if (!/^[a-f0-9]{32}$/.test(t || '')) { t = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); kho.ghi(HO + '-tk', t); } return t; })();
-let V = null, lech = 0, chonTam = [], he = false, daHe = false, xa = kho.lay(HO + '-xa') === '1', loaTay = null, matMang = false;
+let V = null, lech = 0, chonTam = [], he = false, daHe = false, xa = kho.lay(HO + '-xa') === '1', chonNoi = kho.lay(HO + '-xa') != null, loaTay = null, matMang = false;
 const nay = () => Date.now() + lech, maLink = () => (location.hash.match(/^#([A-Za-z]{4})$/)?.[1] || '').toUpperCase();
 const ten = v => VAI[v].ten, mau = v => VAI[v].phe;
 let gioBao; const bao = (t, gan) => { const r = gan?.getBoundingClientRect(); $('bao').style.cssText = r ? `top:${r.top + r.height / 2}px;bottom:auto;translate:-50% -50%` : ''; $('bao').textContent = t; $('bao').classList.add('hien'); clearTimeout(gioBao); gioBao = setTimeout(() => $('bao').classList.remove('hien'), t ? 3200 + Math.max(0, t.length - 45) * 40 : 0); }; // câu dài thì để lâu hơn; gan: hiện ngay trên khối đó
@@ -88,13 +88,14 @@ const CAU = {
   nd: 'nd-baove-dong nd-baove nd-bienho nd-capdoi-dong nd-capdoi nd-cupid-dong nd-cupid nd-dem-khong nd-dem-treo nd-phuthuy-dong nd-phuthuy nd-sang-chet nd-sang-yen nd-soi nd-thosan nd-tientri nd-xu nd-soi-dau nd-dem-hoangtu nd-phieu2 ket-giaochu ' + ['giangho', 'thayte', 'thamtu', 'badong', 'phapsusoi', 'phapsucam', 'giaochu', 'gayroi'].flatMap(v => [`nd-${v}`, `nd-${v}-dong`]).join(' ') + ' hoikin hoikin-dong theosoi theosoi-dong ket-chandoi mo soi-dong tientri-dong phieu ket-dan ket-soi ket-doi ket-khong',
   hq: 'hq-cuoptrang hq-nhan hq-nhan2 hq-phanboi hq-thiensu hq-bd2 hq-bd hq-cobe hq-hu-chet hq-hu-khong hq-quantoa hq-sang-chet hq-sang-yen hq-toi-chet hq-toi-khong ket-dan ket-soi',
 }, daNap = {}; let dangNap = false;
+const tepTieng = f => `tieng/${f.replace('theosoi', 'phanboi')}.mp3`; // vai này đổi tên thành Kẻ Phản Bội; tệp tên mới để máy cũ không đọc câu cũ còn lưu
 async function napTieng() {
   if (dangNap || !moTieng || !V || !laLoa()) return; dangNap = true;
-  for (const f of (CAU[V.mode] + (V.mode === 'on' && V.cau.db ? ' ' + CAU.db : '')).split(' ')) if (!daNap[f]) try { const r = await fetch(`tieng/${f}.mp3`); if (r.ok) daNap[f] = URL.createObjectURL(await r.blob()); } catch { break; }
+  for (const f of (CAU[V.mode] + (V.mode === 'on' && V.cau.db ? ' ' + CAU.db : '')).split(' ')) if (!daNap[f]) try { const r = await fetch(tepTieng(f)); if (r.ok) daNap[f] = URL.createObjectURL(await r.blob()); } catch { break; }
   dangNap = false;
 }
 function noi(f, lai) {
-  if (!moTieng || !laLoa()) return; loi.muted = false; loi.dataset.f = f; loi.src = daNap[f] || `tieng/${f}.mp3`;
+  if (!moTieng || !laLoa()) return; loi.muted = false; loi.dataset.f = f; loi.src = daNap[f] || tepTieng(f);
   loi.play().catch(e => { if (e.name === 'NotSupportedError' && !lai) setTimeout(() => { if (loi.dataset.f === f) noi(f, true); }, 400); }); // tải hụt thì thử lại một lần
 }
 // Tiếng ngắn và chuông tới lượt (am.js). Ban đêm im hẳn, kể cả người ở xa: tiếng bấm lọt qua mic cuộc gọi là lộ vai.
@@ -135,7 +136,7 @@ function chinhNen() {
   else if (nen.paused && !nen.ended) nen.play().catch(() => {});
 }
 const tenBuoc = v => ['nbmn', 'nbvm', 'nbgk'].includes(v) ? 'nhanban' : v; // ba lần Kẻ Nhân Bản thức lại
-const TIENG_KET = { 'Dân thắng': 'dan', 'Sói thắng': 'soi', 'Không ai thắng': 'khong', 'Cặp đôi thắng': 'doi', 'Kẻ Chán Đời thắng': 'chandoi', 'Giáo Chủ thắng': 'giaochu', 'Kẻ Theo Sói thắng': 'theosoi', 'Dân và Kẻ Chán Đời cùng thắng': 'dan-chandoi', 'Kẻ Theo Sói và Kẻ Chán Đời cùng thắng': 'theosoi-chandoi' };
+const TIENG_KET = { 'Dân thắng': 'dan', 'Sói thắng': 'soi', 'Không ai thắng': 'khong', 'Cặp đôi thắng': 'doi', 'Kẻ Chán Đời thắng': 'chandoi', 'Giáo Chủ thắng': 'giaochu', 'Kẻ Phản Bội thắng': 'theosoi', 'Dân và Kẻ Chán Đời cùng thắng': 'dan-chandoi', 'Kẻ Phản Bội và Kẻ Chán Đời cùng thắng': 'theosoi-chandoi' };
 function tieng() {
   const b = V.buoc, dem = V.pha === 'dem';
   chinhNen(); napTieng(); if (V.pha === 'ket' && (lat.dang() || Date.now() < choKet)) return;
@@ -155,7 +156,7 @@ async function giuSang() { if (!navigator.wakeLock || document.hidden || khoaMan
 // ---------- Mạng ----------
 const M = { tap: false, ws: null, ma: null, thu: 0, cuoi: 0, tao: false, hb: 0, re: 0 };
 const guiIm = m => { if (M.ws?.readyState === 1) M.ws.send(JSON.stringify(m)); };
-const Voi = taoVoi({ gui: guiIm, bao: t => bao(t), khiDoi: () => veGoi() }); window.VOI = Voi;
+const Voi = taoVoi({ gui: guiIm, bao: t => bao(t), khiDoi: () => veGoi(), loiMic: l => loiMic(l) }); window.VOI = Voi;
 function vaoPhong(ma, tao) { roiMang(); Object.assign(M, { ma, tao, thu: 0 }); noiMang(); }
 function roiMang() { Voi.dong(); clearTimeout(M.re); clearInterval(M.hb); const w = M.ws; M.ws = null; M.ma = null; w?.close(); }
 function noiMang() {
@@ -170,6 +171,7 @@ function noiMang() {
     if (m.t === 'xem') return nhan(m);
     if (m.t === 'moivao') return chao();
     if (m.t === 'ice') return Voi.nhanIce(m.ds);
+    if (m.t === 'khonggoi') { Voi.dong(); veGoi(); return LAM.hoinoi(); }
     if (m.t === 'tin') return Voi.tin(m);
     if (m.t === 'daroi') { roiMang(); V = null; history.replaceState(null, '', location.pathname + location.search); bao('Bạn đã rời phòng.'); return ve(); }
     if (m.t === 'loi') {
@@ -288,7 +290,7 @@ function khoiCho() {
   const gheCho = (x, j) => {
     const dau = [
       j === V.chu ? `<span class="bd chu" title="Chủ phòng">${IC.chu}</span>` : '',
-      x.mat ? `<span class="bd mat" title="Mất mạng">${IC.mat}</span>` : x.may ? '<span class="bd may">Máy</span>' : x.xa ? `<span class="bd xa" title="Ở xa">${IC.xa}</span>` : '',
+      x.mat ? `<span class="bd mat" title="Mất mạng">${IC.mat}</span>` : x.may ? '<span class="bd may">Máy</span>' : x.xa ? `<span class="bd xa" title="Ở nơi khác">${IC.xa}</span>` : '',
       x.diem ? `<span class="bd thang" title="Thắng ${x.diem}">${IC.thang}${x.diem}</span>` : ''
     ].join('');
     const chuDau = esc((x.ten || '?').trim().slice(0, 1).toUpperCase());
@@ -305,7 +307,7 @@ function khoiCho() {
     laHQ() && ['nha', hq.luatNha()],
     c && laHQ() && ['luot', `<div class="tam"><div class="dauMuc"><h2>${IC.gio}Mỗi lượt</h2></div><div class="the">${[10, 15, 20, 30, 60].map(f => nut('luot', f + 's', `data-x="${f}" aria-pressed="${V.cau.luot === f}"`)).join('')}</div></div>`],
     c && V.mode === 'on' && ['phut', `<div class="tam"><div class="dauMuc"><h2>${IC.gio}Thời gian bàn</h2></div><div class="the">${[0, 1, 3, 5, 7, 10].map(f => nut('phut', f ? f + 'p' : 'Tự động', `data-x="${f}" aria-pressed="${V.cau.phut === f}"`)).join('')}</div></div>`],
-    ['cho', `<div class="tam caidat"><div class="hang">${nut('xa', `${IC.ban}<span>Ở bàn</span>`, `data-x="0" aria-pressed="${!toi.xa}"`)}${nut('xa', `${IC.xa}<span>Ở xa</span>`, `data-x="1" aria-pressed="${toi.xa}"`)}</div><p class="nho">${toi.xa ? 'Tự đọc lời dẫn · chat và gọi được.' : V.loa === V.toi ? 'Máy bạn phát loa cả bàn.' : `Loa: máy ${esc(V.nguoi[V.loa]?.ten || 'chủ phòng')}.`}</p><div class="hang">${laLoa() ? nut('nhac', `${IC.nhac}<span>Nhạc nền</span>`, `aria-pressed="${coNhac}"`) : ''}${nut('amnho', `${IC.am}<span>Tiếng bấm</span>`, `aria-pressed="${coAm}"`)}</div></div>`],
+    ['cho', `<div class="tam caidat"><div class="dauMuc"><h2>Bạn đang ngồi ở đâu?</h2></div><div class="noiNgoi${chonNoi ? '' : ' chua'}">${nut('xa', `${IC.ban}<b>Cùng bàn</b><small>${V.loa < 0 || V.loa === V.toi ? 'Máy bạn đọc to cho cả bàn nghe' : `Nghe lời dẫn từ máy ${esc(V.nguoi[V.loa].ten)}`}</small>`, `data-x="0" aria-pressed="${chonNoi && !toi.xa}"`)}${nut('xa', `${IC.xa}<b>Ở nơi khác</b><small>Máy bạn tự đọc, gọi và chat được</small>`, `data-x="1" aria-pressed="${toi.xa}"`)}</div>${toi.xa && TRONGAPP ? `<p class="nho">Muốn gọi thì mở link bằng ${IOS ? 'Safari' : 'Chrome'}, trong ${TRONGAPP} mic hay bị chặn.</p>` : ''}<div class="hang">${laLoa() ? nut('nhac', `${IC.nhac}<span>Nhạc nền</span>`, `aria-pressed="${coNhac}"`) : ''}${nut('amnho', `${IC.am}<span>Tiếng bấm</span>`, `aria-pressed="${coAm}"`)}</div></div>`],
   ];
 }
 // Phòng chờ: ba bước, mỗi bước một việc, nút chính luôn ở đáy. Người không phải chủ phòng xem được cả ba, chỉ không bấm được.
@@ -380,9 +382,9 @@ function vKet() {
   // Dấu tròn trên lá là vai lúc đầu của người bị đổi lá; số là bao nhiêu người chỉ vào họ.
   const dau = q => { if (q[0] === 'g') return ''; const i = +q.slice(1), p = phieu(i); return (doi(i) ? `<i class="mnhan" ${XEM(k.goc[i])}><img alt="lúc đầu là ${ten(k.goc[i])}" src="${TRANH[k.goc[i]]}"></i>` : '') + (p ? `<i class="mphieu" title="${p} phiếu">${p}</i>` : '') + (k.thang.includes(i) ? SAO : ''); };
   return [nhacMau(k.ketQua, `${k.thang.includes(V.toi) ? 'Bạn thắng.' : 'Bạn thua.'} ${k.chet.length ? k.chet.map(TN).join(', ') + ' chết.' : 'Không ai chết.'} ${k.lyDo.join(' ')}`),
-    ['ndluoi', banOn({ mat: Object.fromEntries([...k.bai.map((l, i) => ['n' + i, l.vai]), ...k.giua.map((l, i) => ['g' + i, l.vai])]), chet: k.chet.map(i => 'n' + i), dau, nho: q => { const l = q[0] === 'n' ? k.bai[+q.slice(1)] : null; return l && (l.chep || l.bua) ? `<small class="${mau(l.bua && VAI[l.bua] ? l.bua : l.vai)}">${la(l)}</small>` : ''; } })],
+    ['ndluoi', banOn({ mat: Object.fromEntries([...k.bai.map((l, i) => ['n' + i, l.vai]), ...k.giua.map((l, i) => ['g' + i, l.vai])]), chet: k.chet.map(i => 'n' + i), dau, nho: q => { if (q[0] === 'g') return ''; const i = +q.slice(1), l = k.bai[i]; return `<small class="${mau(l.bua && VAI[l.bua] ? l.bua : l.vai)}">${la(l)}</small><small class="mvote">${k.phieu[i] === null ? 'không vote' : `<i>vote </i>${tn(k.phieu[i])}`}</small>`; } })],
     nutMau(nut('ketke', 'Diễn biến') + nut('anhket', 'Ảnh') + (laChu() ? nut('vanmoi', 'Ván mới', 'class="chinh"') : `<p class="mcho">Chờ ${esc(V.nguoi[V.chu]?.ten || 'chủ phòng')} mở ván mới</p>`)),
-    moKe && ['ndphu', `<div class="phu duoi so"><h2>Diễn biến</h2><div class="dsnk"><div class="doi">${V.nguoi.map((x, i) => `<div><b>${esc(x.ten)}</b><span>${doi(i) ? `${ten(k.goc[i])} thành ${la(k.bai[i])}` : la(k.bai[i])}${k.phieu[i] === null ? '' : `, chỉ ${tn(k.phieu[i])}`}</span></div>`).join('')}</div><ol class="ke">${k.nk.map(x => `<li>${esc(x.chu)}</li>`).join('')}</ol></div>${dongSo(nut('ketke', 'Đóng'))}</div>`]];
+    moKe && ['ndphu', `<div class="phu duoi so"><h2>Diễn biến</h2><div class="dsnk"><h3>Ai vote ai</h3><div class="aivote">${V.nguoi.map((x, i) => `<div><p><b>${TN(i)}</b><i>vote</i><b>${k.phieu[i] === null ? 'không ai' : tn(k.phieu[i])}</b></p><small>${doi(i) ? `${ten(k.goc[i])} thành ${la(k.bai[i])}` : la(k.bai[i])}</small></div>`).join('')}</div><h3>Chuyện trong đêm</h3><ol class="ke">${k.nk.map(x => `<li>${esc(x.chu)}</li>`).join('')}</ol></div>${dongSo(nut('ketke', 'Đóng'))}</div>`]];
 }
 // ---------- Ảnh tổng kết ----------
 // Vai lúc hết ván của từng người, giống nhau cho cả ba chế độ.
@@ -444,12 +446,22 @@ async function guiGop() {
 $('gopyForm').onsubmit = e => { e.preventDefault(); guiGop(); }; $('gopyChu').oninput = veGop;
 // Cuộc gọi: nút mic cạnh ô chat, và một nhãn nhỏ trên mép khung chat cho biết ai đang nói.
 let goiHtml = '', micHtml = '';
+const DOINOI = ['cho', 'xem', 'ban', 'ngay', 'nban', 'ket']; // những lúc đổi được chỗ ngồi (phong.mjs)
+// Mở link ngay trong Messenger, Zalo... thì mic hay bị chặn, nhất là trên iPhone.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), TRONGAPP = (([[/FBAN|FBAV|FB_IAB/, /Messenger|MessengerForiOS|Orca/i.test(navigator.userAgent) ? 'Messenger' : 'Facebook'], [/Instagram/, 'Instagram'], [/Zalo/i, 'Zalo'], [/musical_ly|BytedanceWebview|TikTok/i, 'TikTok'], [/ Line\//, 'Line']]).find(([r]) => r.test(navigator.userAgent)) || [])[1] || '';
+function hoi(h2, noi, nut) { const d = $('xemla'); d.innerHTML = `<div class="cach"><h2>${h2}</h2>${noi}</div>${nut}`; if (!d.open) d.showModal(); d.scrollTop = 0; }
+function loiMic(l) {
+  const nghe = l === 'cu' ? '' : '<p>Bạn vẫn nghe được cả bàn nói.</p>', trinh = IOS ? 'Safari' : 'Chrome';
+  if (l === 'khong') return hoi('Máy này không có mic', nghe, '<button>Đã hiểu</button>');
+  if (TRONGAPP || l === 'cu') return hoi(`Mở bằng ${trinh} để nói`, `<p>${TRONGAPP ? `Bạn đang mở game trong ${TRONGAPP}, ở đây mic bị chặn.` : 'Trình duyệt này không gọi được.'}</p><p>Chép link, mở ${trinh}, dán vào thanh địa chỉ.</p>${nghe}`, '<button data-l="cheplink" class="chinh">Chép link</button><button>Để sau</button>');
+  hoi('Mic đang bị chặn', `<ol>${(!IOS ? ['Chạm biểu tượng bên trái địa chỉ trang.', 'Chọn Quyền, bật Micrô.'] : /CriOS/.test(navigator.userAgent) ? ['Mở Cài đặt của iPhone, tìm Chrome.', 'Bật Micrô.'] : ['Chạm nút cạnh địa chỉ trang trong Safari.', 'Chọn Cài đặt trang web, cho phép Micrô.']).concat('Quay lại đây, chạm nút mic lần nữa.').map(x => `<li>${x}</li>`).join('')}</ol>${nghe}`, '<button>Đã hiểu</button>');
+}
 function veGoi() {
-  const b = $('mic'), g = $('goi'), ds = V ? Voi.ds() : []; b.hidden = !V?.duocGoi && !Voi.trong;
+  const b = $('mic'), g = $('goi'), ds = V ? Voi.ds() : []; b.hidden = !V?.duocGoi && !Voi.trong && !(V && !V.tap && DOINOI.includes(V.pha));
   const cam = Voi.trong && (V?.biCam || !['cho', 'ban', 'ket', 'ngay', 'nban', 'nbien'].includes(V?.pha)), t = !Voi.trong ? 'goi' : cam ? 'cam' : Voi.mo ? 'mo' : 'tat';
-  if (micHtml !== t) { micHtml = t; b.innerHTML = t === 'goi' ? IC.goi : IC.mic(t === 'mo'); b.dataset.tt = t; b.setAttribute('aria-label', { goi: 'Vào cuộc gọi', cam: 'Đang bị cấm nói', mo: 'Tắt mic', tat: 'Bật mic' }[t]); } b.disabled = t === 'cam';
+  if (micHtml !== t) { micHtml = t; b.innerHTML = t === 'goi' ? `${IC.goi}<span>Gọi</span>` : IC.mic(t === 'mo'); b.dataset.tt = t; b.setAttribute('aria-label', { goi: 'Vào cuộc gọi', cam: 'Đang bị cấm nói', mo: 'Tắt mic', tat: 'Bật mic' }[t]); } b.disabled = t === 'cam';
   const noi = Voi.dangNoi(), hong = ds.filter(x => x.tt === 'hong');
-  const h = !ds.length ? '' : (noi.length ? `<i class="song"></i><b>${noi.slice(0, 2).map(id => id === V.nguoi[V.toi].id ? 'Bạn' : esc(Voi.ten(id))).join(', ')}</b>` : `${IC.goi}<span>${Voi.trong ? hong.length ? `Không nối được ${esc(hong[0].ten)}` : ds.length === 1 ? 'Chờ người khác vào' : ds.length + ' người' : `${esc(ds[0].ten)}${ds.length > 1 ? ' +' + (ds.length - 1) : ''} đang gọi`}</span>`);
+  const h = !ds.length ? '' : Voi.loaKhoa ? `${IC.am}<b>Chạm để nghe</b>` : (noi.length ? `<i class="song"></i><b>${noi.slice(0, 2).map(id => id === V.nguoi[V.toi].id ? 'Bạn' : esc(Voi.ten(id))).join(', ')}</b>` : `${IC.goi}<span>${Voi.trong ? hong.length ? `Không nối được ${esc(hong[0].ten)}` : ds.length === 1 ? 'Chờ người khác vào' : ds.length + ' người' : `${esc(ds[0].ten)}${ds.length > 1 ? ' +' + (ds.length - 1) : ''} đang gọi`}</span>`);
   g.hidden = !h; if (h !== goiHtml) { goiHtml = h; g.innerHTML = h && `<button type="button" data-l="${Voi.trong ? 'xemgoi' : 'mic'}">${h}</button>`; }
   nen.volume = Voi.trong ? .45 : 1; // nhạc nền nhường tiếng nói (iPhone không cho chỉnh)
 }
@@ -483,8 +495,12 @@ const LAM = {
   tap: () => { if (V) gui({ t: 'tap' }); else if (luuTen()) { taoPhong(); M.tap = true; } },
   mbuoc: d => { buocCho = +d.x; ve(); }, roi2: () => { if (Date.now() < hoiRoi) { hoiRoi = 0; return gui({ t: 'roi' }); } hoiRoi = Date.now() + 3000; bao('Chạm lần nữa để rời phòng.'); },
   mgio: () => { moGio = !moGio; dauTrang(); },
-  mic: () => Voi.bam(), roigoi: () => Voi.roi(),
-  xemgoi() { const d = $('xemla'); d.innerHTML = `<div class="dsgoi"><h2>Đang gọi</h2>${Voi.ds().map(x => `<p>${esc(x.ten)}<small>${{ toi: Voi.mo ? 'mic bật' : 'mic tắt', xong: '', dang: 'đang nối', hong: 'không nối được' }[x.tt] || ''}</small></p>`).join('')}<div class="hang"><button data-l="roigoi" class="nutPhu">Rời cuộc gọi</button><button>Đóng</button></div></div>`; if (!d.open) d.showModal(); },
+  // Người đang để "Cùng bàn" mà bấm gọi: hỏi lại chỗ ngồi, vì hai máy cạnh nhau cùng gọi là hú.
+  mic: () => Voi.trong || V?.duocGoi ? Voi.bam() : LAM.hoinoi(),
+  hoinoi: () => hoi('Bạn đang ngồi ở đâu?', '<p>Gọi là để người ở nơi khác nói chuyện với bàn. Ngồi cạnh nhau mà cùng gọi thì loa bị hú.</p>', '<button data-l="xagoi" class="chinh">Tôi ở nơi khác, vào gọi</button><button>Tôi ngồi cùng bàn</button>'),
+  xagoi: () => { LAM.xa({ x: '1' }); Voi.bam(); }, roigoi: () => Voi.roi(),
+  async cheplink() { const url = linkPhong(); try { await navigator.clipboard.writeText(url); bao('Đã chép link phòng.'); } catch { bao(url); } },
+  xemgoi() { const d = $('xemla'); d.innerHTML = `<div class="dsgoi"><h2>Đang gọi</h2>${Voi.ds().map(x => `<p>${esc(x.ten)}<small>${{ toi: Voi.mo ? 'mic bật' : 'mic tắt', xong: '', dang: 'đang nối', hong: 'không nối được' }[x.tt] || ''}</small></p>`).join('')}${Voi.ds().some(x => x.tt === 'hong') ? '<p class="nho">Mạng của một trong hai máy chặn cuộc gọi. Thử đổi giữa Wi-Fi và 4G.</p>' : ''}<div class="hang"><button data-l="roigoi" class="nutPhu">Rời cuộc gọi</button><button>Đóng</button></div></div>`; if (!d.open) d.showModal(); },
   baoloi, donggopy: () => $('gopy').close(), loaigopy: d => { loaiGop = d.x; veGop(); }, anhket: () => anhKet().catch(e => ghiLoi(e)), anhgui: () => guiAnh(),
   tao: () => luuTen() && taoPhong(), vao: () => luuTen() && vaoPhong(maLink()),
   vaoma: () => { const m = $('maPhong').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(m)) return bao('Mã phòng gồm 4 chữ cái.'); if (luuTen()) vaoPhong(m); },
@@ -495,7 +511,7 @@ const LAM = {
   },
   qr() { const d = $('xemla'); d.innerHTML = `<div class="qr">${QR.svg(linkPhong())}</div><p class="nho">Quét mã để vào phòng <b>${V.ma}</b></p><button>Đóng</button>`; if (!d.open) d.showModal(); },
   async moi() { const url = linkPhong(); try { if (navigator.share) await navigator.share({ title: 'Wolf Hour', text: `Vào chơi Ma Sói (Wolf Hour), phòng ${V.ma}`, url }); else { await navigator.clipboard.writeText(url); bao('Đã chép link mời.'); } } catch (e) { if (e.name !== 'AbortError') bao(url); } },
-  xa: d => { xa = d.x === '1'; kho.ghi(HO + '-xa', d.x); loaTay = null; gui({ t: 'xa', xa }); },
+  xa: d => { xa = d.x === '1'; chonNoi = true; kho.ghi(HO + '-xa', d.x); loaTay = null; gui({ t: 'xa', xa }); },
   loa: () => { loaTay = !laLoa(); if (!loaTay) loi.pause(); chinhNen(); dauTrang(); if (V) tieng(); },
   nhac: () => { coNhac = !coNhac; kho.ghi(HO + '-nhac', coNhac ? '1' : '0'); chinhNen(); ve(); },
   amnho: () => { coAm = !coAm; kho.ghi(HO + '-am', coAm ? '1' : '0'); keu('chon'); ve(); },
@@ -543,6 +559,8 @@ document.addEventListener('contextmenu', e => { if (e.target.closest('[data-giu]
 document.addEventListener('keydown', e => { if (e.target.closest?.('[data-giu]') && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); giu(true); } if (e.key === 'Enter' && e.target.id === 'maPhong') LAM.vaoma(); if (e.key === 'Enter' && e.target.id === 'tenToi') (maLink() ? LAM.vao : LAM.tao)(); });
 document.addEventListener('keyup', () => giu(false));
 $('gui').onsubmit = e => { e.preventDefault(); const t = $('chu').value.trim(); if (t) { gui({ t: 'chat', chu: t }); $('chu').value = ''; } };
+// Nhãn "đang gọi" và nút mic không nhận tiêu điểm: nhận vào là khung chat nở ra, nhãn chạy khỏi ngón tay nên cú chạm rơi ra ngoài.
+for (const i of ['goi', 'mic']) $(i).addEventListener('mousedown', e => e.preventDefault());
 // Bấm Gửi không làm bàn phím sập xuống.
 document.querySelector('#gui button').addEventListener('pointerdown', e => e.preventDefault());
 { const t = $('tin'); let cao = 0; t.addEventListener('scroll', () => { if (t.clientHeight !== cao) return; dinh = t.scrollHeight - t.scrollTop - t.clientHeight < 60; if (dinh) $('tinmoi').hidden = true; });

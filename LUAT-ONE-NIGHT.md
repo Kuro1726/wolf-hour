@@ -25,7 +25,7 @@ Nguồn: [luật bản gốc](https://www.ultraboardgames.com/one-night-ultimate
 |---|---|---|---|
 | 1 | Kẻ Nhân Bản | Theo lá đã xem | Xem lá một người, trở thành vai đó. Chi tiết ở dưới |
 | 2 | Ma Sói | Sói | Các Sói nhận mặt nhau. Nếu chỉ có một Sói thì được xem một lá giữa bàn |
-| 3 | Kẻ Theo Sói | Sói | Biết ai là Sói. Sói không biết Kẻ Theo Sói |
+| 3 | Kẻ Phản Bội | Sói | Biết ai là Sói. Sói không biết Kẻ Phản Bội |
 | 4 | Hội Kín (luôn dùng cả 2 lá) | Dân | Nhận mặt nhau. Không thấy ai nghĩa là lá kia ở giữa bàn |
 | 5 | Tiên Tri | Dân | Xem lá một người, hoặc xem 2 lá giữa bàn |
 | 6 | Kẻ Trộm | Theo lá mới | Có thể đổi lá mình với một người rồi xem lá mới. Không làm việc của vai mới |
@@ -39,7 +39,7 @@ Nguồn: [luật bản gốc](https://www.ultraboardgames.com/one-night-ultimate
 **Kẻ Nhân Bản:**
 - Ra Sói, Hội Kín: lát nữa thức cùng nhóm đó.
 - Ra Tiên Tri, Kẻ Trộm, Kẻ Gây Rối, Kẻ Say: làm việc của vai đó ngay, sau đó không thức nữa.
-- Ra Kẻ Theo Sói: biết ai là Sói ngay trong lượt mình.
+- Ra Kẻ Phản Bội: biết ai là Sói ngay trong lượt mình.
 - Ra Người Mất Ngủ: được gọi riêng ngay sau Người Mất Ngủ.
 - Ra Dân Làng, Thợ Săn, Kẻ Chán Đời: thành vai đó, không làm gì thêm.
 - Nếu lá Nhân Bản bị tráo cho người khác, người cầm nó cuối ván mang vai đã nhân bản ([wiki](https://one-night.fandom.com/wiki/Doppelg%C3%A4nger)).
@@ -64,7 +64,7 @@ User duyệt cả 11 vai ngày 25/12/2026. Nguồn: sách luật và 35 câu h�
 | - | Sói Ngủ | Sói | Không thức. Các Sói biết Sói Ngủ là ai, Sói Ngủ không biết họ |
 
 - Bùa: Sói, Dân, Chán Đời, Rỗng, Câm (khóa chat, vẫn đeo thẻ nhận vai được), Quay Mặt (chỉ có khi cả nhóm ngồi cùng bàn, user chốt).
-- Thám Tử và Người Vạch Mặt chỉ kiêng Sói và Kẻ Chán Đời. Kẻ Theo Sói không tính là Sói.
+- Thám Tử và Người Vạch Mặt chỉ kiêng Sói và Kẻ Chán Đời. Kẻ Phản Bội không tính là Sói.
 - Lá Sói thứ tư chỉ có khi bộ bài có Sói Đầu Đàn. Vai nào được đụng lá giữa thì cũng đụng được lá này.
 - Phù Thủy đã xem lá mà hết giờ thì app đổi hộ. Sói Đầu Đàn hết giờ cũng vậy.
 - Bộ gợi ý không có Kẻ Nhân Bản (sách khuyên quen vai mới trước) và không tự thêm Kẻ Khờ khi đông (wiki khuyên bỏ khi quá 5 người). Năm bộ dựng sẵn lấy từ sách luật.
@@ -83,8 +83,8 @@ Tên và luật ngắn của từng vai nằm ở `duyet-luat/du-lieu.js`. Dư�
 **Thứ tự gọi khi ghép gói** ([nguồn](https://www.rulespal.com/one-night-ultimate-alien/rulebook)):
 
 - Chạng vạng: Thầy Bói, Kẻ Bắt Chước, Kẻ Nhân Bản, nhóm Ma Cà Rồng, Bá Tước, Tay Sai, Người Bệnh, Thần Tình Yêu, Kẻ Xúi Giục, Mục Sư, Sát Thủ, Sát Thủ Tập Sự. Sau đó ai cũng xem dấu của mình, rồi hai người mang dấu Yêu nhận mặt nhau.
-- Đêm: Lính Gác, nhóm Ngoài Hành Tinh, Con Bò, Ục và Ịch, nhóm Sói, Sói Đầu Đàn, Sói Tiên Tri, Kẻ Theo Sói, Thủ Lĩnh, Hội Kín, Tiên Tri, Tiên Tri Tập Sự, Thám Tử, Xạ Thủ, Nhà Ngoại Cảm, Kẻ Trộm, Phù Thủy, Kẻ Móc Túi, Kẻ Gây Rối, Kẻ Khờ, Yêu Tinh, Kẻ Láu Cá, Kẻ Say, Người Mất Ngủ, Người Vạch Mặt, Kẻ Bóc Trần, Người Gác Kho, Khối Nhầy (chỉ nghe lệnh), Người Khâm Liệm.
-- Gói Vai thêm chen vào: Kẻ Cướp Xác sau Ục và Ịch; Chán Đời Tập Sự sau Kẻ Theo Sói; Kẻ Vỗ Vai sau Hội Kín; Nhà Tiên Đoán sau Xạ Thủ; Kẻ Soi Hào Quang sau Kẻ Khờ; Hầu Cận Sói rồi Người Trông Nom sau Người Mất Ngủ; Người Thấu Cảm sau Kẻ Bóc Trần.
+- Đêm: Lính Gác, nhóm Ngoài Hành Tinh, Con Bò, Ục và Ịch, nhóm Sói, Sói Đầu Đàn, Sói Tiên Tri, Kẻ Phản Bội, Thủ Lĩnh, Hội Kín, Tiên Tri, Tiên Tri Tập Sự, Thám Tử, Xạ Thủ, Nhà Ngoại Cảm, Kẻ Trộm, Phù Thủy, Kẻ Móc Túi, Kẻ Gây Rối, Kẻ Khờ, Yêu Tinh, Kẻ Láu Cá, Kẻ Say, Người Mất Ngủ, Người Vạch Mặt, Kẻ Bóc Trần, Người Gác Kho, Khối Nhầy (chỉ nghe lệnh), Người Khâm Liệm.
+- Gói Vai thêm chen vào: Kẻ Cướp Xác sau Ục và Ịch; Chán Đời Tập Sự sau Kẻ Phản Bội; Kẻ Vỗ Vai sau Hội Kín; Nhà Tiên Đoán sau Xạ Thủ; Kẻ Soi Hào Quang sau Kẻ Khờ; Hầu Cận Sói rồi Người Trông Nom sau Người Mất Ngủ; Người Thấu Cảm sau Kẻ Bóc Trần.
 - Kẻ Nhân Bản chuyển lên chạng vạng khi có gói Ma Cà Rồng.
 
 **Dấu:** mỗi người luôn có đúng một dấu, dấu mới thay dấu cũ. Dấu Cắn đổi phe nhưng vẫn giữ việc ban đêm. Dấu Sợ làm mất việc ban đêm. Dấu Yêu không đổi phe.
@@ -116,13 +116,13 @@ Tên và luật ngắn của từng vai nằm ở `duyet-luat/du-lieu.js`. Dư�
 | Lá cuối ván của người chơi | Chuyện xảy ra | Thắng |
 |---|---|---|
 | Có Sói | Ít nhất một Sói chết | Dân |
-| Có Sói | Không Sói nào chết, Kẻ Chán Đời không chết | Sói và Kẻ Theo Sói, kể cả khi Kẻ Theo Sói chết |
+| Có Sói | Không Sói nào chết, Kẻ Chán Đời không chết | Sói và Kẻ Phản Bội, kể cả khi Kẻ Phản Bội chết |
 | Có Sói | Chỉ Kẻ Chán Đời chết, hoặc chết cùng người không phải Sói | Chỉ Kẻ Chán Đời |
 | Có Sói | Kẻ Chán Đời và Sói cùng chết | Kẻ Chán Đời và Dân |
 | Không có Sói | Không ai chết | Dân |
-| Không có Sói | Có người chết, người đó không phải Kẻ Theo Sói hay Kẻ Chán Đời | Kẻ Theo Sói nếu có. Không có thì không ai thắng ([wiki](https://one-night.fandom.com/wiki/Villagers)) |
-| Không có Sói | Chỉ Kẻ Theo Sói chết | Không ai thắng (user chốt) |
-| Không có Sói | Kẻ Chán Đời chết | Kẻ Chán Đời, và Kẻ Theo Sói nếu có |
+| Không có Sói | Có người chết, người đó không phải Kẻ Phản Bội hay Kẻ Chán Đời | Kẻ Phản Bội nếu có. Không có thì không ai thắng ([wiki](https://one-night.fandom.com/wiki/Villagers)) |
+| Không có Sói | Chỉ Kẻ Phản Bội chết | Không ai thắng (user chốt) |
+| Không có Sói | Kẻ Chán Đời chết | Kẻ Chán Đời, và Kẻ Phản Bội nếu có |
 
 ## Bộ vai gợi ý
 
@@ -133,7 +133,7 @@ Mức 3-5 người lấy theo luật gốc. Từ 6 người trở lên là đề
 | 3 | 6 | 2 Sói, Tiên Tri, Kẻ Trộm, Kẻ Gây Rối, 1 Dân |
 | 4 | 7 | Như trên, 2 Dân |
 | 5 | 8 | Như trên, 3 Dân |
-| 6 | 9 | 2 Sói, Kẻ Theo Sói, Tiên Tri, Kẻ Trộm, Kẻ Gây Rối, Kẻ Say, Người Mất Ngủ, 1 Dân |
+| 6 | 9 | 2 Sói, Kẻ Phản Bội, Tiên Tri, Kẻ Trộm, Kẻ Gây Rối, Kẻ Say, Người Mất Ngủ, 1 Dân |
 | 7 | 10 | Bộ 6 người, thêm Thợ Săn |
 | 8 | 11 | Bộ 7 người, bỏ Dân, thêm 2 Hội Kín |
 | 9 | 12 | Bộ 8 người, thêm Kẻ Chán Đời |

@@ -1,7 +1,7 @@
 // Tên, lời nhắc và tranh của từng vai. Hình vẽ nằm ở ve.js và tools/ve-vai.js.
 const VAI = {
   soi: { ten: 'Ma Sói', anh: 'Werewolf', phe: 'soi', viec: 'Tìm đồng bọn. Nếu chỉ có một mình, được xem một lá giữa bàn.' },
-  theosoi: { ten: 'Kẻ Theo Sói', anh: 'Minion', phe: 'soi', viec: 'Biết ai là Sói, Sói không biết bạn. Bạn chết mà Sói sống thì phe Sói vẫn thắng.' },
+  theosoi: { ten: 'Kẻ Phản Bội', anh: 'Minion', phe: 'soi', viec: 'Biết ai là Sói, Sói không biết bạn. Bạn chết mà Sói sống thì phe Sói vẫn thắng.' },
   tientri: { ten: 'Tiên Tri', anh: 'Seer', phe: 'dan', viec: 'Xem lá một người, hoặc hai lá giữa bàn.' },
   trom: { ten: 'Kẻ Trộm', anh: 'Robber', phe: 'dan', viec: 'Có thể đổi lá với một người rồi xem lá mới. Phe tính theo lá cuối cùng trước mặt bạn.' },
   gayroi: { ten: 'Kẻ Gây Rối', anh: 'Troublemaker', phe: 'dan', viec: 'Có thể tráo lá của hai người khác, không được xem.' },

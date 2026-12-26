@@ -2,13 +2,13 @@
 Chạy từ thư mục game:  ../../../../video-studio/.venv/Scripts/python.exe tools/tao-giong.py
 Chỉ tạo những câu còn thiếu. Muốn làm lại câu nào thì chuyển file mp3 của câu đó đi chỗ khác."""
 import asyncio, os, subprocess, sys, tempfile, edge_tts
-TEN = {'nhanban': 'Kẻ Nhân Bản', 'soi': 'Ma Sói', 'theosoi': 'Kẻ Theo Sói', 'hoikin': 'Hội Kín', 'tientri': 'Tiên Tri', 'trom': 'Kẻ Trộm', 'gayroi': 'Kẻ Gây Rối', 'say': 'Kẻ Say', 'matngu': 'Người Mất Ngủ',
+TEN = {'nhanban': 'Kẻ Nhân Bản', 'soi': 'Ma Sói', 'phanboi': 'Kẻ Phản Bội', 'hoikin': 'Hội Kín', 'tientri': 'Tiên Tri', 'trom': 'Kẻ Trộm', 'gayroi': 'Kẻ Gây Rối', 'say': 'Kẻ Say', 'matngu': 'Người Mất Ngủ',
  'linhgac': 'Lính Gác', 'soidau': 'Sói Đầu Đàn', 'soitri': 'Sói Tiên Tri', 'trituc': 'Tiên Tri Tập Sự', 'dieutra': 'Thám Tử', 'phepdoi': 'Phù Thủy', 'khokhao': 'Kẻ Khờ', 'vachmat': 'Người Vạch Mặt', 'gackho': 'Người Gác Kho'}
 CAU = {
  'mo': 'Đêm xuống rồi. Cả làng, nhắm mắt lại.',
  'nhanban': 'Kẻ Nhân Bản, mở mắt ra. Hãy xem lá của một người và trở thành vai đó. Nếu vai mới có việc phải làm, hãy làm ngay.',
  'soi': 'Ma Sói, mở mắt ra và tìm đồng bọn. Nếu chỉ có một mình, bạn được xem một lá ở giữa bàn.',
- 'theosoi': 'Kẻ Theo Sói, mở mắt ra. Hãy xem ai là Ma Sói.',
+ 'phanboi': 'Kẻ Phản Bội, mở mắt ra. Hãy xem ai là Ma Sói.',
  'hoikin': 'Hội Kín, mở mắt ra và nhận ra nhau.',
  'tientri': 'Tiên Tri, mở mắt ra. Hãy xem bài của một người, hoặc hai lá ở giữa bàn.',
  'trom': 'Kẻ Trộm, mở mắt ra. Bạn có thể đổi lá của mình với một người, rồi xem lá mới.',
@@ -19,7 +19,7 @@ CAU = {
  **{f'{k}-dong': f'{t}, nhắm mắt lại.' for k, t in TEN.items()},
  'sang': 'Trời sáng rồi. Cả làng, thức dậy. Đêm qua, ai là Sói?',
  'luotban': 'Tới lượt bạn.', 'motphut': 'Còn một phút.', 'phieu': 'Hết giờ. Ba. Hai. Một. Chỉ tay!', 'dung': 'Tạm dừng. Có người mất kết nối.',
- 'ket-dan': 'Dân làng thắng.', 'ket-soi': 'Phe Sói thắng.', 'ket-khong': 'Không ai thắng.', 'ket-chandoi': 'Kẻ Chán Đời thắng.', 'ket-theosoi': 'Kẻ Theo Sói thắng.',
+ 'ket-dan': 'Dân làng thắng.', 'ket-soi': 'Phe Sói thắng.', 'ket-khong': 'Không ai thắng.', 'ket-chandoi': 'Kẻ Chán Đời thắng.', 'ket-phanboi': 'Kẻ Phản Bội thắng.',
  'hq-nhan': 'Cả làng, nhắm mắt lại. Ma Sói, mở mắt ra và nhìn nhau.', 'hq-nhan2': 'Cả làng, nhắm mắt lại. Ma Sói và Kẻ Phản Bội, mở mắt ra và nhìn nhau.', 'hq-phanboi': 'Ma Sói, nhắm mắt lại. Kẻ Phản Bội, mở mắt ra và xem ai là Ma Sói.', 'hq-thiensu': 'Nhắm mắt lại. Thiên Sứ, mở mắt ra và chọn một người để xem vai.', 'hq-bd2': 'Nhắm mắt lại. Trời sáng rồi. Cả làng, mở mắt ra và tìm Ma Sói.',
  # One Night Daybreak
  'linhgac': 'Lính Gác, mở mắt ra. Bạn có thể đặt khiên lên lá của một người khác.',
@@ -53,7 +53,7 @@ CAU = {
  'nd-phuthuy': 'Phù Thủy, mở mắt ra. Bạn muốn cứu ai, hay đầu độc ai không?', 'nd-phuthuy-dong': 'Phù Thủy, nhắm mắt lại.', 'nd-thosan': 'Thợ Săn đã chết. Thợ Săn, hãy chọn một người để bắn.',
  'nd-bienho': 'Người bị chỉ nhiều nhất, hãy nói lời cuối.', 'nd-xu': 'Cả làng quyết định. Treo cổ, hay tha?', 'nd-dem-treo': 'Một người đã bị treo cổ. Đêm xuống rồi. Cả làng, nhắm mắt lại.', 'nd-dem-khong': 'Hôm nay không ai bị treo cổ. Đêm xuống rồi. Cả làng, nhắm mắt lại.',
  'nd-sang-chet': 'Trời sáng rồi. Đêm qua, có người đã chết.', 'nd-sang-yen': 'Trời sáng rồi. Đêm qua, không ai chết.', 'ket-doi': 'Cặp đôi thắng.',
- 'ket-dan-chandoi': 'Dân làng và Kẻ Chán Đời cùng thắng.', 'ket-theosoi-chandoi': 'Kẻ Theo Sói và Kẻ Chán Đời cùng thắng.',
+ 'ket-dan-chandoi': 'Dân làng và Kẻ Chán Đời cùng thắng.', 'ket-phanboi-chandoi': 'Kẻ Phản Bội và Kẻ Chán Đời cùng thắng.',
 }
 RA = os.path.join(os.path.dirname(__file__), '..', 'public', 'tieng')
 LOC = 'silenceremove=start_periods=1:start_threshold=-45dB,bass=g=4:f=140,aecho=0.85:0.5:55|110|190:0.16|0.10|0.06,loudnorm=I=-17:TP=-2,apad=pad_dur=0.3'
