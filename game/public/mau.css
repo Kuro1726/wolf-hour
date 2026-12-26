@@ -196,3 +196,30 @@ body.m.dango .mng small{display:none}
 body.m:has(.mcanh) :is(.labay,.lanho){visibility:hidden}
 /* Màn thấp mà chat đang mở: bàn Hành Quyết rút còn tên và số vote, để lá trên tay và nút đánh vẫn bấm được */
 @media(max-height:760px){body.m[data-pha=ngay][data-chat=duoi]:is(.mochat,:has(#chat:focus-within)) :is(.giuaban,.gh .ln){display:none}}
+/* Lật kết quả One Night từng bước (lat.js). Màn kết quả thật nằm sẵn bên dưới, ở đây chỉ che những chỗ chưa tới lượt. */
+.lung{position:absolute;inset:0}
+body[data-lat] :is(#man>[data-k=ndluoi],#man>[data-k=ndnhac],#man>[data-k=ndnut]){position:relative}
+body[data-lat] #dau .mgio,body[data-lat] #chat,body[data-lat] #man>[data-k=ndnhac]>.mnhac,body[data-lat] #man>[data-k=ndnut]>.hang{visibility:hidden}
+body[data-lat] #man .mng{pointer-events:none;transition:opacity .35s ease}
+body[data-lat] .mng .mla>:is(.mnhan,.mthang,.mphieu:not(.latdem),.dauLa){display:none}
+body[data-lat] .mng small{visibility:hidden}body[data-lat] .mng.lo small{visibility:visible;animation:hienChu .3s ease}
+body[data-lat] .mng:not(.lo) .mla>img:not(.lung){visibility:hidden}body[data-lat] .mng.lo .lung{visibility:hidden}
+body[data-lat] .mng:not(.lo) b{text-decoration:none}body[data-lat] .mng.minh:not(.lo) b{opacity:1}
+body.m[data-lat] .mng.chet .mla>img{filter:none;box-shadow:0 5px 12px #08121055}body.m[data-lat=het] .mng.chet.lo .mla>img{filter:brightness(.66);transition:filter .4s}
+body[data-lat]:is([data-lat=goi],[data-lat=im],[data-lat=soi],[data-lat=nham]) .mng:not(.goi){opacity:.28}
+body[data-lat]:is([data-lat=im],[data-lat=soi],[data-lat=nham]) .mng:not(.giua){opacity:.12}
+body[data-lat] .mng.goi:not(.lo) .mla>.lung{box-shadow:0 0 0 3px #e2553d,0 0 26px #e2553d88}
+body[data-lat] .mng.giua{position:relative;z-index:6}body[data-lat] .mng.giua :is(b,small){visibility:hidden}body[data-lat] .mng.giua .mphieu{visibility:hidden}
+body.m[data-lat=soi] .mng.giua .mla>img{box-shadow:0 0 0 2px #e2553d,0 0 44px #e2553dcc}
+.latnet{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4;transition:opacity .3s}
+.latnet path{fill:none;stroke-linecap:round}.latnet .vien{stroke:#08121199;stroke-width:6.5px;stroke-dasharray:1}.latnet .net{stroke:#f3ecd2;stroke-width:3px;stroke-dasharray:1}.latnet .mui{fill:#f3ecd2;stroke:#081211aa;stroke-width:1.5px;paint-order:stroke}
+.latnet .do .net{stroke:#f0674c}.latnet .do .mui{fill:#f0674c}.latnet g{transition:opacity .3s}
+[data-lat=goi] .latnet g:not(.do){opacity:.12}:is([data-lat=im],[data-lat=soi],[data-lat=nham],[data-lat=het]) .latnet{opacity:0}
+body[data-lat] .latdem{z-index:5}
+.latchu{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:4px;z-index:7}
+.latchu .lon{font-size:clamp(28px,8.4vw,40px)!important;line-height:1.05;text-wrap:balance}.latchu.do .lon{color:#ff8a70!important}.latchu .nho{min-height:1.25em;font-size:18px!important}
+.latchu :is(.lon,.nho){text-shadow:0 0 5px #071312,0 0 12px #071312,0 1px 22px #071312!important}body[data-lat] #canh .trang{opacity:.42;transition:opacity .6s,transform 1.6s}
+.latbo{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mo);font:500 16px "Alegreya Sans",system-ui,sans-serif}
+.latxong #canh,.latxong #canh *,body.latxong{transition-duration:.3s!important;transition-delay:0s!important}
+#canh::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#0000 30%,#b02a16aa);transition:opacity .9s}[data-lat=soi] #canh::before{opacity:1;transition-duration:.08s}
+@media(prefers-reduced-motion:no-preference){.latxong #man>[data-k=ndnhac] .lon{animation:latTo .5s cubic-bezier(.2,1.5,.4,1) both}.latxong .mthang{animation:latTo .45s .25s cubic-bezier(.2,1.7,.4,1) both}.latxong #man>[data-k=ndnut]>.hang{animation:hienChu .4s .3s both}@keyframes latTo{from{opacity:0;transform:scale(1.7)}}}

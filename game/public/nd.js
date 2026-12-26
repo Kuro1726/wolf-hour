@@ -1,7 +1,7 @@
 // Màn hình của mode Nhiều Đêm. Cả ván dùng chung một lưới người chơi trên mặt bàn, gói trong một màn hình.
 // Khối dùng chung cho cả ba chế độ. oMau: một ô là lá bài, dấu trên lá, tên, một dòng nhỏ. lenh: data-l... thì bấm được.
 const TICH = '<i class="msan" title="Xong"></i>', SAO = '<i class="mthang" title="Thắng"></i>';
-const oMau = ({ anh, ten = '', nho = '', lop = '', lenh = '', dau = '', xem = '' }) => `<${lenh ? 'button' : 'div'} class="mng ${lop}" ${lenh} ${XEM(xem)}><span class="mla"><img alt="" src="${anh}">${dau}</span>${ten ? `<b>${ten}</b>` : ''}${nho}</${lenh ? 'button' : 'div'}>`;
+const oMau = ({ anh, ten = '', nho = '', lop = '', lenh = '', dau = '', xem = '', o = '' }) => `<${lenh ? 'button' : 'div'} class="mng ${lop}" ${o && `data-o="${o}"`} ${lenh} ${XEM(xem)}><span class="mla"><img alt="" src="${anh}">${dau}</span>${ten ? `<b>${ten}</b>` : ''}${nho}</${lenh ? 'button' : 'div'}>`;
 // Gắn vào chỗ nào có lá đang ngửa: giữ tay là hiện thông tin (xem moXem trong game.js). Lá úp thì không gắn, khỏi lộ vai.
 const XEM = (x, nhan) => x ? `data-xem="${x}"${nhan ? ' data-nhan' : ''}` : '';
 const cotMau = n => n <= 4 ? 2 : n <= 6 ? 3 : n <= 8 ? 4 : n === 9 ? 3 : n <= 12 ? 4 : 5;

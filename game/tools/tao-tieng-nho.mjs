@@ -36,6 +36,8 @@ const T = {
   // Việc lớn
   hu: [2.6, b => { let ph = 0; cong(b, 0, 2.5, s => { const f = s < .5 ? 260 + 330 * Math.sin(Math.PI * s) : s < 1.5 ? 590 - 25 * (s - .5) : 565 * (1 - .42 * ((s - 1.5) / 1) ** 1.5); ph += TAU * f * (1 + .012 * Math.sin(TAU * 5.2 * s) * Math.min(1, s)) / SR; return (Math.sin(ph) + .42 * Math.sin(2 * ph) + .2 * Math.sin(3 * ph) + .06 * (b.r() * 2 - 1)) * Math.min(1, s * 6) * Math.min(1, (2.5 - s) * 1.4) * .4; }); vang(b, .4, .7); }, -22],
   chet: [2, b => { trong(b, 0, 46, .9, 3.4); for (const m of [38, 45, 50, 53]) chuong(b, 0, m, .22, 1.9, 1.7); vang(b); }, -18],
+  // Nhịp tim lúc chờ lật lá người bị treo
+  nhip: [.7, b => { trong(b, 0, 44, .9, 15); trong(b, .2, 38, .65, 13); }, -17],
   // Tới lượt mình: ba tiếng chuông đi lên, đủ sáng để nghe khi đang nhắm mắt, lặp lại hai lần
   toiluot: [1.7, b => { for (const t of [0, .62]) { chuong(b, t, 76, .45, 1, 4); chuong(b, t + .13, 81, .45, 1, 4); chuong(b, t + .26, 88, .5, 1, 4); } vang(b); }, -14],
   tic: [.1, b => { go(b, 0, 1250, .6, 90, .2); lach(b, 0, .5, .3, 200); }, -22]
