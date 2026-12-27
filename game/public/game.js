@@ -61,6 +61,7 @@ function datCanh() {
   if (vai) { c = soi ? goi ? 'soi' : 'soi2' : 'dem'; toi = (V.pha === 'dem' ? V.viec : V.nd ? V.nd.viec || !V.nd.song[V.toi] : V.hq.thuc) ? .72 : .12; }
   else if (V?.pha === 'ban') { c = 'sang'; toi = .5; }
   else if (V?.pha === 'phieu') toi = .55;
+  else if (treo.dang()) { c = treo.toi() ? 'dem' : 'sang'; toi = treo.toi() ? .74 : .5; }
   else if (lat.dang()) { c = 'dem'; toi = lat.im() ? .74 : .5; } // trời sập tối trong lúc lật phiếu, có kết quả mới sáng
   else if (V?.nd && V.pha !== 'ket' && V.pha !== 'xem') { c = ['nban', 'nthosan'].includes(V.pha) ? 'sang' : 'chieu'; toi = .5; }
   else if (V?.pha === 'ngay') { c = 'sang'; toi = .5; } else if (V?.pha === 'toi') { c = 'dem'; toi = .5; }
@@ -129,8 +130,8 @@ function nhacLuot(con) {
 // Nhạc nền theo cảnh, chỉ phát ở máy đang làm loa. Âm lượng đã chỉnh sẵn trong file vì iPhone không cho chỉnh.
 function chinhNen() {
   let f = '';
-  if (moTieng && coNhac && V && !V.dung && laLoa() && !(document.hidden && !PHADEM.includes(V.pha))) f = { cho: 'nen-cho', xem: 'nen-cho', dem: 'nen-dem', ban: 'nen-ngay', phieu: 'nen-phieu', ngay: 'nen-ngay', toi: 'nen-dem', ndem: 'nen-dem', hnhan: 'nen-dem', nban: 'nen-ngay', nbien: 'nen-ngay', nthosan: 'nen-ngay', nphieu: 'nen-phieu', nxu: 'nen-phieu', ket: lat.dang() ? lat.im() ? '' : 'nen-phieu' : Date.now() < choKet ? '' : /Sói thắng/.test(V.kq?.ketQua) ? 'nen-thua' : 'nen-thang' }[V.pha];
-  if (V?.pha === 'ket' && !lat.dang() && nenDang !== f && nay() - Math.max(V.tu, lucKet) > 2500) f = ''; // vào lại sau khi đã có kết quả
+  if (moTieng && coNhac && V && !V.dung && laLoa() && !(document.hidden && !PHADEM.includes(V.pha))) f = treo.dang() ? treo.toi() ? '' : 'nen-ngay' : { cho: 'nen-cho', xem: 'nen-cho', dem: 'nen-dem', ban: 'nen-ngay', phieu: 'nen-phieu', ngay: 'nen-ngay', toi: 'nen-dem', ndem: 'nen-dem', hnhan: 'nen-dem', nban: 'nen-ngay', nbien: 'nen-ngay', nthosan: 'nen-ngay', nphieu: 'nen-phieu', nxu: 'nen-phieu', ket: lat.dang() ? lat.im() ? '' : 'nen-phieu' : Date.now() < choKet ? '' : /Sói thắng/.test(V.kq?.ketQua) ? 'nen-thua' : 'nen-thang' }[V.pha];
+  if (V?.pha === 'ket' && !lat.dang() && !treo.dang() && nenDang !== f && nay() - Math.max(V.tu, lucKet) > 2500) f = ''; // vào lại sau khi đã có kết quả
   if (!f) { nenDang = ''; nen.pause(); return; }
   if (nenDang !== f) { nenDang = f; nen.muted = false; nen.loop = !/thua|thang|phieu/.test(f); nen.src = `tieng/${f}.mp3`; nen.play().catch(() => {}); }
   else if (nen.paused && !nen.ended) nen.play().catch(() => {});
@@ -139,9 +140,9 @@ const tenBuoc = v => ['nbmn', 'nbvm', 'nbgk'].includes(v) ? 'nhanban' : v; // ba
 const TIENG_KET = { 'Dân thắng': 'dan', 'Sói thắng': 'soi', 'Không ai thắng': 'khong', 'Cặp đôi thắng': 'doi', 'Kẻ Chán Đời thắng': 'chandoi', 'Giáo Chủ thắng': 'giaochu', 'Kẻ Phản Bội thắng': 'theosoi', 'Dân và Kẻ Chán Đời cùng thắng': 'dan-chandoi', 'Kẻ Phản Bội và Kẻ Chán Đời cùng thắng': 'theosoi-chandoi' };
 function tieng() {
   const b = V.buoc, dem = V.pha === 'dem';
-  chinhNen(); napTieng(); if (V.pha === 'ket' && (lat.dang() || Date.now() < choKet)) return;
+  chinhNen(); napTieng(); if (treo.dang() || V.pha === 'ket' && lat.dang() || Date.now() < choKet) return;
   if (V.pha !== 'xem' && V.pha !== 'ket' && (V.hq || V.nd)) { // Hành Quyết và Nhiều Đêm: máy chủ báo câu cần đọc
-    const t = V.tieng, k = V.mode + t?.k; if (k === khoaTieng) return; khoaTieng = k; if (t && nay() - t.luc < 2500) noi(t.f); return;
+    const t = V.tieng, k = V.mode + t?.k; if (k === khoaTieng) return; khoaTieng = k; if (t && nay() - Math.max(t.luc, lucKet) < 2500) noi(t.f); return;
   }
   const k = [V.pha, V.tu, b?.k, b?.doan, V.dung].join(); if (k === khoaTieng) return; khoaTieng = k;
   if (V.dung) return noi('dung');
@@ -200,13 +201,15 @@ function nhan(m) {
   if (cu?.pha !== m.pha && m.pha === 'cho') buocCho = cu?.pha === 'ket' && m.chu === m.toi ? 3 : 1; // ván sau thì chủ phòng chia lại ngay được
   if (cu?.pha !== m.pha) { ghiSu(`${m.mode} ${m.pha}`); he = daHe = moThe = moKe = false; hoiPhieu = 0; scrollTo(0, 0); dongXem(); if ($('xemla').open) $('xemla').close(); }
   if (cu?.pha !== m.pha && m.pha === 'xem') for (const v of new Set(m.nd ? Object.keys(m.nd.bo) : m.hq ? m.hq.co : m.cau.bo)) if (!SOIDEM.includes(v) && NVCO.has(NVDEM[v] || v)) new Image().src = `nv/${NVDEM[v] || v}.webp`; // tải trước nhân vật đêm của bộ vai này
-  if (m.pha !== 'ket') { lat.tat(); choKet = lucKet = 0; } else if (cu?.pha === 'phieu' && m.mode === 'on') lat.bat(m, nay() - m.tu);
+  if (cu?.pha !== m.pha) { treo.tat(); choKet = lucKet = 0; if (m.hq && ['toi', 'ket'].includes(m.pha)) treo.bat(cu, m, nay() - m.tu); } if (m.pha !== 'ket') lat.tat(); else if (cu?.pha === 'phieu' && m.mode === 'on') lat.bat(m, nay() - m.tu);
   hq.nhan(cu, m); nd.nhan(cu, m); tiengMoi(cu, m); tieng(); giuSang(); ve();
 }
-const lat = taoLat({ esc, keu, rung, loa: laLoa, tenLa: x => la(x), laSoi: v => /^soi/.test(v), ve: () => { datCanh(); chinhNen(); }, xong: con => {
+const xongDien = con => {
   const chung = V.nguoi.some((x, i) => i !== V.toi && !x.may && !x.xa); choKet = con && chung ? Date.now() + con : 0; lucKet = nay() + (choKet ? con : 0);
-  ve(); tieng(); if (choKet) setTimeout(() => { if (V?.pha === 'ket' && lucKet) tieng(); }, con + 30);
-} });
+  ve(); tieng(); if (choKet) setTimeout(() => { if (V && lucKet) tieng(); }, con + 30);
+};
+const lat = taoLat({ esc, keu, rung, loa: laLoa, tenLa: x => la(x), laSoi: v => /^soi/.test(v), ve: () => { datCanh(); chinhNen(); }, xong: xongDien });
+const treo = taoTreo({ esc, keu, rung, ve: () => { ve(); chinhNen(); }, xong: xongDien });
 const taoPhong = () => { const C = 'ABCDEFGHKLMNPQRSTUVXY'; vaoPhong(Array.from(crypto.getRandomValues(new Uint8Array(4)), b => C[b % C.length]).join(''), true); };
 
 // ---------- Vẽ ----------
@@ -243,7 +246,8 @@ function dauTrang() {
   const h = V ? dauVan(vai, loa, hoi) : '';
   if ($('dau')._h !== h) { $('dau').innerHTML = h; $('dau')._h = h; nhip(); }
 }
-function ve() {
+function ve() { if (!treo.dang()) return veMan(); const that = V; V = treo.canh(that); try { veMan(); } finally { V = that; } treo.ap(); datCanh(); }
+function veMan() {
   if (!V) chinhNen();
   document.body.dataset.pha = V?.pha || ''; document.body.dataset.man = V ? 'nd' : ''; datCanh(); dauTrang(); veChat();
   if (!V) return dat([['nha', nhaVao()]]);
@@ -277,7 +281,7 @@ function toLuoi() {
   $('boGoiY')?.setAttribute('aria-pressed', V.cau.tuDong);
 }
 const laChu = () => V.chu === V.toi, laHQ = () => V?.mode === 'hq', laND = () => V?.mode === 'nd';
-const hq = taoHQ({ $, esc, nut, gui, ve, bao, laLon, laChu, keu, xemV: () => V, dangGiu: () => he, daGiu: () => daHe });
+const hq = taoHQ({ $, esc, nut, gui, ve, bao, laLon, laChu, keu, treo: () => treo.dang(), xemV: () => V, dangGiu: () => he, daGiu: () => daHe });
 const nd = taoND({ esc, nut, gui, ve, xemV: () => V, dangGiu: () => he, laChu, ten, mau, moThe: () => moThe });
 const MODES = [
   ['on', 'One Night', '3-10 người\n10 phút', 'la/tientri.webp'],

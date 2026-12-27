@@ -37,7 +37,8 @@ function dongBo(p, now, rng) {
     Object.assign(p, { pha: 'ket', han: null, mayLuc: null }); return;
   }
   p.pha = g.pha === 'dem' ? 'toi' : 'ngay'; const doi = cu !== p.pha || co('ngay');
-  if (p.pha === 'toi' && !g.cho) { p.san = p.nguoi.map((x, i) => x.may || !g.song[i]); p.han = now + (p.tap ? GIO.tapToi : GIO.toi); f = `hq-${co('hu') ? 'hu' : 'toi'}-${co('chet') ? 'chet' : 'khong'}`; }
+  const treo = moi.some(x => x.t === 'chet' && x.vi === 'duvote') ? GIO.hqTreo : 0; p.treo = treo; // màn đang diễn vote thứ 7
+  if (p.pha === 'toi' && !g.cho) { p.san = p.nguoi.map((x, i) => x.may || !g.song[i]); p.han = now + (p.tap ? GIO.tapToi : GIO.toi) + treo; f = `hq-${co('hu') ? 'hu' : 'toi'}-${co('chet') ? 'chet' : 'khong'}`; }
   else p.han = now + luot(p) + (doi ? cu === 'hnhan' ? GIO.hqDau : GIO.sang : 0);
   if (g.cho?.loai === 'quantoa') f = 'hq-quantoa'; if (g.cho?.loai === 'cobe') f = 'hq-cobe';
   const them = g.them && co('cuoptrang') ? GIO.hqThem : 0; if (them) { f = 'hq-cuoptrang'; p.han += them; } // chờ lời dẫn đọc xong
@@ -66,7 +67,7 @@ const thuc = (p, i) => p.pha === 'hnhan' && (p.g.vai[i] === (p.buoc || 'soi') ||
 export function moc(p) {
   if (p.pha === 'xem' || p.pha === 'hnhan') return p.han;
   if (p.pha !== 'ngay' && p.pha !== 'toi') return Infinity;
-  const a = dangLam(p); if (a === null) return duSan(p) ? Math.min(p.han, p.tu + GIO.toiIt) : p.han;
+  const a = dangLam(p); if (a === null) return duSan(p) ? Math.min(p.han, p.tu + GIO.toiIt + (p.treo || 0)) : p.han;
   return Math.min(p.han, p.mayLuc ?? Infinity, p.nguoi[a].mat ? Math.max(p.tu, p.nguoi[a].mat) + GIO.hqRot : Infinity);
 }
 export function toiGio(p, now, rng) {
