@@ -4,13 +4,13 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { moChrome, dongChrome } from '../tools/chrome.mjs';
 const ra = process.argv[2], soMay = +(process.argv[3] ?? 1), CAO = +(process.argv[4] ?? 780), RONG = +(process.env.RONG || 390), LECH = soMay + (process.env.NGOI ? 50 : 0) + (+process.env.LECH || 0), PORT = 8300 + LECH, CDP = 9400 + LECH, W = ms => new Promise(r => setTimeout(r, process.env.GOC && ms >= 150 ? ms + 700 : ms)); // qua mạng thật thì chờ thêm cho câu trả lời kịp về
 fs.mkdirSync(ra, { recursive: true });
 const GOC = process.env.GOC || `http://localhost:${PORT}`; // GOC=https://... để thử bản đã đưa lên mạng, chạy đúng tốc độ thật
 const sv = process.env.GOC ? null : spawn(process.execPath, [fileURLToPath(new URL('../server.mjs', import.meta.url))], { env: { ...process.env, PORT, NHANH: process.env.NHANH || '4' }, stdio: ['ignore', 'pipe', 'inherit'] });
 if (sv) await new Promise(r => sv.stdout.once('data', r));
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f => fs.existsSync(f));
-const cr = spawn(exe, ['--headless=new', '--mute-audio', ...(process.env.MIC ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : []), '--remote-debugging-port=' + CDP, '--user-data-dir=' + path.join(ra, 'ho-so-' + LECH), '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+const cr = moChrome([...(process.env.MIC ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] : []), '--remote-debugging-port=' + CDP]);
 const loi = [], t0 = Date.now();
 // Phòng chờ có ba bước: 1 Phòng, 2 Bộ vai, 3 Chia bài.
 const buoc = async (c, n) => { await doi(async () => { await c.bam(`.mbuoc [data-x="${n}"]`); await W(80); return c.co(`.mbuoc [data-x="${n}"][aria-current]`); }, 'sang bước ' + n, 5000); };
@@ -46,5 +46,5 @@ async function trang(k, hash = '') {
 }
 const doi = async (f, ten, ms = 45000) => { const t = Date.now(); while (!(await f())) { if (Date.now() - t > ms) throw new Error('chờ quá lâu: ' + ten); await W(120); } };
 for (let i = 0; i < 60; i++) { try { await fetch(`http://127.0.0.1:${CDP}/json`); break; } catch { await W(150); } }
-const dong = () => { cr.kill(); sv?.kill(); };
+const dong = () => { dongChrome(cr); sv?.kill(); };
 export { buoc, ra, soMay, CAO, RONG, LECH, W, GOC, sv, loi, t0, trang, doi, dong };

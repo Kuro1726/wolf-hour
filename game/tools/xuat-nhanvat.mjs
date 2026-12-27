@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-const goc = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), tam = fs.mkdtempSync(path.join(os.tmpdir(), 'xuat-nv-')), ra = path.join(goc, 'public/nv'); fs.mkdirSync(ra, { recursive: true });
-const exe = ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(f => fs.existsSync(f));
+import { exe, xoaKhiThoat } from './chrome.mjs';
+const goc = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), tam = xoaKhiThoat(fs.mkdtempSync(path.join(os.tmpdir(), 'xuat-nv-'))), ra = path.join(goc, 'public/nv'); fs.mkdirSync(ra, { recursive: true });
 const DS = process.argv[2]?.split(',') || 'tientri trom gayroi say matngu hoikin theosoi nhanban linhgac tapsu thamtu phuthuy gakho vachmat gackho cupid baove giangho thayte badong phapsusoi phapsucam giaochu thiensu phanboi'.split(' ');
 const trang = path.join(tam, 'xuat.html'), js = f => `<script src="${pathToFileURL(path.join(goc, f))}"></script>`;
 fs.writeFileSync(trang, `<meta charset="utf-8"><body>${js('public/ve.js')}${js('tools/ve-vai.js')}<script>
