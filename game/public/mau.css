@@ -219,7 +219,6 @@ body[data-lat] .latdem{z-index:5}
 .latchu{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:4px;z-index:7}
 .latchu .lon{font-size:clamp(28px,8.4vw,40px)!important;line-height:1.05;text-wrap:balance}.latchu.do .lon{color:#ff8a70!important}.latchu .nho{min-height:1.25em;font-size:18px!important}
 .latchu :is(.lon,.nho){text-shadow:0 0 5px #071312,0 0 12px #071312,0 1px 22px #071312!important}body[data-lat] #canh .trang{opacity:.42;transition:opacity .6s,transform 1.6s}
-.latbo{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mo);font:500 16px "Alegreya Sans",system-ui,sans-serif}
 .latxong #canh,.latxong #canh *,body.latxong{transition-duration:.3s!important;transition-delay:0s!important}
 #canh::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#0000 30%,#b02a16aa);transition:opacity .9s}[data-lat=soi] #canh::before{opacity:1;transition-duration:.08s}
 @media(prefers-reduced-motion:no-preference){.latxong #man>[data-k=ndnhac] .lon{animation:latTo .5s cubic-bezier(.2,1.5,.4,1) both}.latxong .mthang{animation:latTo .45s .25s cubic-bezier(.2,1.7,.4,1) both}.latxong #man>[data-k=ndnut]>.hang{animation:hienChu .4s .3s both}@keyframes latTo{from{opacity:0;transform:scale(1.7)}}}
@@ -249,11 +248,9 @@ body[data-treo=du] #man .gh:not(.nan){opacity:.22}body[data-treo=du] .giuaban .n
 :is([data-treo=lat],[data-treo=soi],[data-treo=nham]) .treoquay{transform:rotateY(180deg)}[data-treo=soi] .lasoi img{box-shadow:0 0 0 3px #e2553d,0 0 54px #e2553dcc}.treoquay{transition:filter .5s}[data-treo=tiep] .treoquay{filter:brightness(.5) saturate(.6);transform:translateY(5px) rotate(-3deg)}
 .treochu{position:absolute;left:var(--x);top:var(--chu);width:min(var(--rong),560px);padding:0 14px;box-sizing:border-box;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;text-align:center;color:#eef0dc;text-shadow:0 0 6px #071312,0 0 14px #071312,0 1px 24px #071312}
 .treochu .lon{font:700 clamp(30px,9vw,46px)/1.05 "Grenze Gotisch",Georgia,serif;text-wrap:balance;overflow-wrap:anywhere}.treochu .nho{min-height:1.25em;font:500 19px/1.25 "Alegreya Sans",system-ui,sans-serif;color:#d5dcc6}.treochu.do .lon{color:#ff8a70}
-.treobo{position:absolute;inset:auto auto max(14px,env(safe-area-inset-bottom)) var(--x);transform:translateX(-50%);margin:0;color:#c3ccb6;font:500 16px "Alegreya Sans",system-ui,sans-serif;white-space:nowrap}.treobay{z-index:31}body.m[data-treo] .treobay{visibility:visible}
+.treobay{z-index:31}body.m[data-treo] .treobay{visibility:visible}
 [data-treo=soi] #canh::before{opacity:1;transition-duration:.08s}
 body[data-treo] #man .tay{opacity:.05!important}body.m .labay .lato b{color:#eef0dc}
 /* 2 dấu nguyền: thêm một dấu là chết. Tím từ trên xuống, đập chậm và nhẹ hơn vote vì dấu giữ qua ngày. */
 .gh.ng2{position:relative;isolation:isolate}.gh.ng2::after{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,#7b4fb5 0%,#7b4fb500 70%);box-shadow:0 0 0 2px #8d62c4aa;opacity:.6}
 @media(prefers-reduced-motion:no-preference){.gh.ng2::after{animation:nhipNguyen 3.2s ease-in-out infinite}@keyframes nhipNguyen{0%,40%,100%{opacity:.5}10%{opacity:.85}18%{opacity:.6}26%{opacity:.78}}}body[data-treo] .gh.nan::after{animation:none}
-/* Chữ mời bỏ qua chỉ hiện khi đã nhận cú chạm (BOQUA trong lat.js) */
-.treobo,.latbo{animation:hienMoi .4s 2s both}@keyframes hienMoi{from{opacity:0}}

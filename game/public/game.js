@@ -110,8 +110,7 @@ addEventListener('click', e => {
 // Tới lượt mình ở Hành Quyết: chuông và rung. Quá nửa giờ chưa đánh thì chuông lại kèm lời nhắc, năm giây cuối kêu tích tắc.
 let luotToi = null;
 const dangLuot = m => !!(m?.hq && (m.hq.nuoc || m.hq.hoi) && ['ngay', 'toi'].includes(m.pha));
-// Lật kết quả One Night (lat.js). Bấm bỏ qua mà cả nhóm đang ngồi chung bàn thì máy làm loa vẫn chờ đúng lúc mới đọc phe thắng, khỏi lộ cho người đang xem.
-let choKet = 0, lucKet = 0;
+let lucKet = 0; // lúc đoạn diễn kết quả vừa xong, từ đó mới đọc phe thắng
 const rung = x => { try { navigator.vibrate?.(x); } catch {} };
 function tiengMoi(cu, m) {
   if (cu && cu.ma === m.ma) {
@@ -130,7 +129,7 @@ function nhacLuot(con) {
 // Nhạc nền theo cảnh, chỉ phát ở máy đang làm loa. Âm lượng đã chỉnh sẵn trong file vì iPhone không cho chỉnh.
 function chinhNen() {
   let f = '';
-  if (moTieng && coNhac && V && !V.dung && laLoa() && !(document.hidden && !PHADEM.includes(V.pha))) f = treo.dang() ? treo.toi() ? '' : 'nen-ngay' : { cho: 'nen-cho', xem: 'nen-cho', dem: 'nen-dem', ban: 'nen-ngay', phieu: 'nen-phieu', ngay: 'nen-ngay', toi: 'nen-dem', ndem: 'nen-dem', hnhan: 'nen-dem', nban: 'nen-ngay', nbien: 'nen-ngay', nthosan: 'nen-ngay', nphieu: 'nen-phieu', nxu: 'nen-phieu', ket: lat.dang() ? lat.im() ? '' : 'nen-phieu' : Date.now() < choKet ? '' : /Sói thắng/.test(V.kq?.ketQua) ? 'nen-thua' : 'nen-thang' }[V.pha];
+  if (moTieng && coNhac && V && !V.dung && laLoa() && !(document.hidden && !PHADEM.includes(V.pha))) f = treo.dang() ? treo.toi() ? '' : 'nen-ngay' : { cho: 'nen-cho', xem: 'nen-cho', dem: 'nen-dem', ban: 'nen-ngay', phieu: 'nen-phieu', ngay: 'nen-ngay', toi: 'nen-dem', ndem: 'nen-dem', hnhan: 'nen-dem', nban: 'nen-ngay', nbien: 'nen-ngay', nthosan: 'nen-ngay', nphieu: 'nen-phieu', nxu: 'nen-phieu', ket: lat.dang() ? lat.im() ? '' : 'nen-phieu' : /Sói thắng/.test(V.kq?.ketQua) ? 'nen-thua' : 'nen-thang' }[V.pha];
   if (V?.pha === 'ket' && !lat.dang() && !treo.dang() && nenDang !== f && nay() - Math.max(V.tu, lucKet) > 2500) f = ''; // vào lại sau khi đã có kết quả
   if (!f) { nenDang = ''; nen.pause(); return; }
   if (nenDang !== f) { nenDang = f; nen.muted = false; nen.loop = !/thua|thang|phieu/.test(f); nen.src = `tieng/${f}.mp3`; nen.play().catch(() => {}); }
@@ -140,7 +139,7 @@ const tenBuoc = v => ['nbmn', 'nbvm', 'nbgk'].includes(v) ? 'nhanban' : v; // ba
 const TIENG_KET = { 'Dân thắng': 'dan', 'Sói thắng': 'soi', 'Không ai thắng': 'khong', 'Cặp đôi thắng': 'doi', 'Kẻ Chán Đời thắng': 'chandoi', 'Giáo Chủ thắng': 'giaochu', 'Kẻ Phản Bội thắng': 'theosoi', 'Dân và Kẻ Chán Đời cùng thắng': 'dan-chandoi', 'Kẻ Phản Bội và Kẻ Chán Đời cùng thắng': 'theosoi-chandoi' };
 function tieng() {
   const b = V.buoc, dem = V.pha === 'dem';
-  chinhNen(); napTieng(); if (treo.dang() || V.pha === 'ket' && lat.dang() || Date.now() < choKet) return;
+  chinhNen(); napTieng(); if (treo.dang() || V.pha === 'ket' && lat.dang()) return;
   if (V.pha !== 'xem' && V.pha !== 'ket' && (V.hq || V.nd)) { // Hành Quyết và Nhiều Đêm: máy chủ báo câu cần đọc
     const t = V.tieng, k = V.mode + t?.k; if (k === khoaTieng) return; khoaTieng = k; if (t && nay() - Math.max(t.luc, lucKet) < 2500) noi(t.f); return;
   }
@@ -201,13 +200,10 @@ function nhan(m) {
   if (cu?.pha !== m.pha && m.pha === 'cho') buocCho = cu?.pha === 'ket' && m.chu === m.toi ? 3 : 1; // ván sau thì chủ phòng chia lại ngay được
   if (cu?.pha !== m.pha) { ghiSu(`${m.mode} ${m.pha}`); he = daHe = moThe = moKe = false; hoiPhieu = 0; scrollTo(0, 0); dongXem(); if ($('xemla').open) $('xemla').close(); }
   if (cu?.pha !== m.pha && m.pha === 'xem') for (const v of new Set(m.nd ? Object.keys(m.nd.bo) : m.hq ? m.hq.co : m.cau.bo)) if (!SOIDEM.includes(v) && NVCO.has(NVDEM[v] || v)) new Image().src = `nv/${NVDEM[v] || v}.webp`; // tải trước nhân vật đêm của bộ vai này
-  if (cu?.pha !== m.pha) { treo.tat(); choKet = lucKet = 0; if (m.hq && ['toi', 'ket'].includes(m.pha)) treo.bat(cu, m, nay() - m.tu); } if (m.pha !== 'ket') lat.tat(); else if (cu?.pha === 'phieu' && m.mode === 'on') lat.bat(m, nay() - m.tu);
+  if (cu?.pha !== m.pha) { treo.tat(); lucKet = 0; if (m.hq && ['toi', 'ket'].includes(m.pha)) treo.bat(cu, m, nay() - m.tu); } if (m.pha !== 'ket') lat.tat(); else if (cu?.pha === 'phieu' && m.mode === 'on') lat.bat(m, nay() - m.tu);
   hq.nhan(cu, m); nd.nhan(cu, m); tiengMoi(cu, m); tieng(); giuSang(); ve();
 }
-const xongDien = con => {
-  const chung = V.nguoi.some((x, i) => i !== V.toi && !x.may && !x.xa); choKet = con && chung ? Date.now() + con : 0; lucKet = nay() + (choKet ? con : 0);
-  ve(); tieng(); if (choKet) setTimeout(() => { if (V && lucKet) tieng(); }, con + 30);
-};
+const xongDien = () => { lucKet = nay(); ve(); tieng(); };
 const lat = taoLat({ esc, keu, rung, loa: laLoa, tenLa: x => la(x), laSoi: v => /^soi/.test(v), ve: () => { datCanh(); chinhNen(); }, xong: xongDien });
 const treo = taoTreo({ esc, keu, rung, ve: () => { ve(); chinhNen(); }, xong: xongDien });
 const taoPhong = () => { const C = 'ABCDEFGHKLMNPQRSTUVXY'; vaoPhong(Array.from(crypto.getRandomValues(new Uint8Array(4)), b => C[b % C.length]).join(''), true); };

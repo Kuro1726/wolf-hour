@@ -36,7 +36,7 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
     const het = m.pha === 'ket', chet = ds.map(x => x.i), hu = moi.some(x => x.t === 'hu'), n = demCuoi ? null : nuocCuoi(moi), song = c.ai.map(x => x.song), luc = Date.now(), vai = j => het ? H.vaiHet[j] : null, laSoi = j => het && VAIHQ[H.vaiHet[j]][1] === 'soi', coSoi = chet.some(laSoi);
     const dich = ['nhieuvote', 'hoa', 'boctham', 'cungchet'].includes(vi) ? nhieuNhat(H, song) : chet;
     S = { cu, toi: m.toi, nguoi: m.nguoi, tay: H.tay, ai: c.ai, chet, nan: new Set(vi === 'duvote' || vi === 'phuthuy' || vi === 'quantoa' ? chet : []), lam: new Set(n ? [n.ai, n.tu] : []), luc, buoc: 'danh', e: document.createElement('div') }; S.e.id = 'treo'; S.e.setAttribute('role', 'status');
-    S.e.innerHTML = `<div class="treola">${chet.map(j => `<div class="treomot${laSoi(j) ? ' lasoi' : ''}" data-j="${j}"><div class="treoquay"><img alt="" src="${TRANH.lung}"><img alt="" src="${TRANH[vai(j) || 'lung']}"></div>${chet.length > 1 ? `<b>${T(j)}</b>` : ''}</div>`).join('')}</div><div class="treochu"></div><p class="treobo">Chạm để bỏ qua</p>`; document.body.append(S.e); boQua.bat(); buoc(demCuoi ? 'im' : 'danh');
+    S.e.innerHTML = `<div class="treola">${chet.map(j => `<div class="treomot${laSoi(j) ? ' lasoi' : ''}" data-j="${j}"><div class="treoquay"><img alt="" src="${TRANH.lung}"><img alt="" src="${TRANH[vai(j) || 'lung']}"></div>${chet.length > 1 ? `<b>${T(j)}</b>` : ''}</div>`).join('')}</div><div class="treochu"></div>`; document.body.append(S.e); buoc(demCuoi ? 'im' : 'danh');
     let t = 60;
     // 1. Lá quyết định. Sói Hú thì lá vừa đánh về chỗ trước, rồi Sói Hú hiện ra.
     if (n) {
@@ -76,15 +76,15 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
         sau(t, () => { buoc('tiep'); keu('bo'); keu('dem', { tre: 80 }); noi('Ván chưa hết', chet.length > 1 ? 'Vai của họ giữ kín tới cuối ván.' : `Vai của ${T(chet[0], true)} giữ kín tới cuối ván.`); }); t += 1800;
       }
     }
-    S.han = luc + t * NHIP; sau(t, () => het_(false)); return true;
+    S.han = luc + t * NHIP; sau(t, () => xongTreo()); return true;
   }
   function don() { hen.forEach(clearTimeout); hen = []; dang.forEach(a => a.cancel()); dang = []; S.e.remove(); S.la?.remove(); delete document.body.dataset.treo; }
-  function het_(som) { const con = S.han - Date.now(); don(); S = null; boQua.xong(); document.body.classList.add('latxong'); setTimeout(() => document.body.classList.remove('latxong'), 1400); xong(som ? Math.max(0, con) : 0); }
+  function xongTreo() { don(); S = null; chan.xong(); document.body.classList.add('latxong'); setTimeout(() => document.body.classList.remove('latxong'), 1400); xong(); }
   function tat() { if (S) don(); S = null; }
   // Tin dùng để vẽ trong lúc diễn: bàn lúc chưa ai chết, không ai bấm được gì.
   function canh(m) { const { nuoc, hoi, ...c } = S.cu.hq; return { ...S.cu, nguoi: m.nguoi, chat: m.chat, han: null, hq: { ...c, tay: S.tay, ai: S.ai.map((x, i) => ({ ...x, song: S.cu.hq.ai[i].song })) } }; }
   function ap() { if (!S) return; for (const e of document.querySelectorAll('.gh')) { const i = +e.dataset.x; e.classList.toggle('nan', S.nan.has(i)); e.classList.toggle('tay2', S.lam.has(i)); } }
-  const boQua = taoBoQua({ dang: () => !!S, tru: '#dau button,#chat,dialog', bo: () => het_(true) });
+  const chan = chanCham({ dang: () => !!S, han: () => S.han, het: xongTreo });
   addEventListener('resize', () => { if (S) dat(); });
   return { bat, tat, ap, canh, dang: () => !!S, toi: () => !!S && !['danh', 'du'].includes(S.buoc), im: () => ['im', 'lat', 'tiep'].includes(S?.buoc) };
 };
