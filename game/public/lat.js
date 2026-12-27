@@ -1,3 +1,13 @@
+// Chạm để bỏ qua một đoạn diễn (lat.js, treo.js) mà bấm liên tục thì không dính: 2 giây đầu chưa nhận, và phải ngừng tay một nhịp rồi chạm mới tính.
+// Diễn xong còn nuốt cú chạm thêm một nhịp, khỏi trúng nút vừa hiện ra bên dưới.
+const BOQUA = { cho: 2000, ngung: 700, sau: 700 };
+const taoBoQua = ({ dang, tru, bo }) => {
+  let cham = 0, truoc = 0, luc = 0, xong = 0;
+  const nhan = e => { if (!dang() && Date.now() - xong > BOQUA.sau || e.target.closest?.(tru)) return; e.stopPropagation(); e.preventDefault(); if (dang() && cham - luc > BOQUA.cho && cham - truoc > BOQUA.ngung) bo(); };
+  document.addEventListener('click', e => { truoc = cham; cham = Date.now(); nhan(e); }, true);
+  document.addEventListener('keydown', e => { if (!['Escape', 'Enter', ' '].includes(e.key) || !dang() && Date.now() - xong > BOQUA.sau) return; truoc = cham; cham = Date.now(); nhan(e); }, true);
+  return { bat: () => { luc = Date.now(); xong = 0; }, xong: () => { xong = Date.now(); }, tre: () => Math.max(0, BOQUA.cho - (Date.now() - luc)) };
+};
 // Lật kết quả One Night từng bước: ai chỉ ai, người bị treo bước ra giữa, im một nhịp, lật lá, rồi cả bàn lật theo.
 // Màn kết quả thật đã vẽ sẵn bên dưới; body[data-lat] che những chỗ chưa tới lượt, nên xong thì chỉ việc bỏ che, bàn không nhảy.
 const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
@@ -24,7 +34,7 @@ const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
     for (const e of l.querySelectorAll('.mng')) { e.classList.toggle('lo', S.lo.has(e.dataset.o)); e.classList.toggle('goi', S.goi.has(e.dataset.o)); if (!e.querySelector('.lung')) e.querySelector('.mla').insertAdjacentHTML('beforeend', `<img class="lung" alt="" src="${TRANH.lung}">`); }
     for (const [j, d] of Object.entries(S.dem)) datDem(j, d);
     if (S.svg && S.svg.parentNode !== l) l.append(S.svg);
-    if (n && !n.querySelector('.latbo')) n.insertAdjacentHTML('beforeend', '<p class="latbo">Chạm để xem luôn</p>');
+    if (n && !n.querySelector('.latbo')) n.insertAdjacentHTML('beforeend', `<p class="latbo" style="animation-delay:${boQua.tre()}ms">Chạm để bỏ qua</p>`);
   }
   function datDem(j, d) { const m = o('n' + j)?.querySelector('.mla'); if (!m) return null; let e = m.querySelector('.latdem'); if (!e) { m.insertAdjacentHTML('beforeend', '<i class="mphieu latdem"></i>'); e = m.lastElementChild; } e.textContent = d; return e; }
   function phieu(i, j, d) {
@@ -69,7 +79,7 @@ const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
   function bat(m, tre = 0) {
     tat(); const k = m.kq, n = m.nguoi.length, ds = xepPhieu(k), buoc = Math.min(490, 3400 / Math.max(1, ds.length)), soi = j => laSoi(k.cuoi[j]) ? 1 : 0, chet = [...k.chet].sort((a, b) => soi(a) - soi(b) || a - b); // Sói lật sau cùng
     S = { toi: m.toi, ten: (j, giua) => j === m.toi ? giua ? 'bạn' : 'Bạn' : esc(m.nguoi[j].ten), lo: new Set(), goi: new Set(), dem: {}, chu: ['Ai chỉ ai?', '', ''], luc: Date.now(), svg: document.createElementNS('http://www.w3.org/2000/svg', 'svg') };
-    S.svg.setAttribute('class', 'latnet'); S.svg.setAttribute('aria-hidden', 'true'); document.body.dataset.lat = 'phieu';
+    S.svg.setAttribute('class', 'latnet'); S.svg.setAttribute('aria-hidden', 'true'); document.body.dataset.lat = 'phieu'; boQua.bat();
     let t = 700 - Math.min(500, tre); ds.forEach(([i, j, d], x) => sau(t + x * buoc, () => phieu(i, j, d))); t += ds.length * buoc + 420;
     if (!chet.length) { sau(t, () => { noi('Không ai chết', ds.length ? 'Phiếu chia đều cả bàn.' : 'Không ai bỏ phiếu.'); document.body.dataset.lat = 'goi'; ve(true); tieng('bo'); }); t += 1500; }
     else {
@@ -82,10 +92,8 @@ const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
     t += (n + (m.soGiua || 3)) * 75 + 520; S.han = Date.now() + t; sau(t, () => het(false));
   }
   function don() { hen.forEach(clearTimeout); hen = []; const e = man(); delete document.body.dataset.lat; e.querySelectorAll('.latchu,.latnet,.latbo,.lung,.latdem').forEach(x => x.remove()); e.querySelectorAll('.lo,.goi,.giua').forEach(x => { x.classList.remove('lo', 'goi', 'giua'); x.style.zIndex = ''; }); e.querySelectorAll('.mla,[data-k=ndluoi]').forEach(x => x.getAnimations().forEach(a => a.cancel())); }
-  function het(boQua) { const con = S.han - Date.now(); don(); S = null; document.body.classList.add('latxong'); setTimeout(() => document.body.classList.remove('latxong'), 1400); xong(boQua ? Math.max(0, con) : 0); }
+  function het(som) { const con = S.han - Date.now(); don(); S = null; boQua.xong(); document.body.classList.add('latxong'); setTimeout(() => document.body.classList.remove('latxong'), 1400); xong(som ? Math.max(0, con) : 0); }
   function tat() { if (S) don(); S = null; }
-  // Chạm bất kỳ đâu (trừ nút loa) để xem luôn. Bỏ qua cú chạm của lúc đang bấm phiếu.
-  document.addEventListener('click', e => { if (!S || e.target.closest('#dau button,#chat,dialog')) return; e.stopPropagation(); e.preventDefault(); if (Date.now() - S.luc > 900) het(true); }, true);
-  document.addEventListener('keydown', e => { if (S && ['Escape', 'Enter', ' '].includes(e.key) && !e.target.closest?.('#dau,#chat,dialog')) { e.preventDefault(); if (Date.now() - S.luc > 900) het(true); } });
+  const boQua = taoBoQua({ dang: () => !!S, tru: '#dau button,#chat,dialog', bo: () => het(true) });
   return { bat, tat, ap, dang: () => !!S, im: () => !!S && document.body.dataset.lat !== 'phieu' };
 };

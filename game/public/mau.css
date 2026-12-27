@@ -255,3 +255,5 @@ body[data-treo] #man .tay{opacity:.05!important}body.m .labay .lato b{color:#eef
 /* 2 dấu nguyền: thêm một dấu là chết. Tím từ trên xuống, đập chậm và nhẹ hơn vote vì dấu giữ qua ngày. */
 .gh.ng2{position:relative;isolation:isolate}.gh.ng2::after{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,#7b4fb5 0%,#7b4fb500 70%);box-shadow:0 0 0 2px #8d62c4aa;opacity:.6}
 @media(prefers-reduced-motion:no-preference){.gh.ng2::after{animation:nhipNguyen 3.2s ease-in-out infinite}@keyframes nhipNguyen{0%,40%,100%{opacity:.5}10%{opacity:.85}18%{opacity:.6}26%{opacity:.78}}}body[data-treo] .gh.nan::after{animation:none}
+/* Chữ mời bỏ qua chỉ hiện khi đã nhận cú chạm (BOQUA trong lat.js) */
+.treobo,.latbo{animation:hienMoi .4s 2s both}@keyframes hienMoi{from{opacity:0}}
