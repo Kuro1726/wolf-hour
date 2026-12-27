@@ -1,5 +1,9 @@
 // Nhịp chung của hai đoạn diễn (lat.js, treo.js): 1 là nhịp gốc, lớn hơn là chậm hơn. Cú đập, cú rung không nhân, chậm thì mất lực. Đổi số này thì đổi cả hqTreo, hqTreoHu trong gio.mjs.
 const NHIP = 1.25;
+// Chuyển động phải bắt đầu và kết thúc ở tốc độ 0, không bẻ hướng đột ngột, không thì mắt thấy giật dù máy vẫn đủ khung hình.
+const DEU = 'cubic-bezier(.37,0,.63,1)', RA = 'cubic-bezier(.35,0,.15,1)'; // DEU đối xứng: đúng nửa thời gian thì lá đứng cạnh
+const mau = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)); // lấy mẫu một đường cong trơn thành khung hình
+const RUNG = mau(24, t => ({ transform: `translateX(${(-6 * Math.sin(t * Math.PI * 5) * (1 - t) ** 2).toFixed(2)}px)` })); // cả bàn rung rồi tắt dần
 // Đang diễn (lat.js, treo.js) thì không cho bỏ qua: cả bàn cùng xem một lúc, không ai biết kết quả trước. Nuốt mọi cú chạm, trừ nút loa và chat.
 // Diễn xong còn nuốt thêm một nhịp, khỏi trúng nút vừa hiện ra bên dưới. Khoá máy rồi mở lại khi đã hết giờ diễn thì vào thẳng kết quả.
 const chanCham = ({ dang, han, het }) => {
@@ -58,21 +62,22 @@ const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
   }
   function lat(k, dai = 420) {
     const m = o(k)?.querySelector('.mla'); if (!m || S.lo.has(k)) return; const mo = () => { S.lo.add(k); o(k)?.classList.add('lo'); }; if (NHE.matches) return mo();
-    dong(m.querySelector('.lung'), [{ transform: 'perspective(600px) rotateY(0)' }, { transform: 'perspective(600px) rotateY(90deg)' }], { duration: dai * .4 * NHIP, easing: 'ease-in', fill: 'forwards' });
-    sau(dai * .4, () => { mo(); dong(m.querySelector('img'), [{ transform: 'perspective(600px) rotateY(-90deg)' }, { transform: 'perspective(600px) rotateY(12deg)', offset: .6 }, { transform: 'none' }], { duration: dai * .6 * NHIP, easing: 'ease-out' }); });
+    // Hai mặt quay cùng lúc, mỗi mặt tự khuất khi quay lưng, nên không có chỗ nối giữa vòng.
+    o(k).classList.add('dangLat'); const g = a => `perspective(700px) rotateY(${a}deg)`, kieu = { duration: dai * NHIP, easing: DEU, fill: 'both' }, mat = dong(m.querySelector('img:not(.lung)'), [{ transform: g(-180) }, { transform: g(0) }], kieu); dong(m.querySelector('.lung'), [{ transform: g(0) }, { transform: g(180) }], kieu);
+    sau(dai * .5, mo); if (mat) mat.onfinish = () => { mat.cancel(); o(k)?.classList.remove('dangLat'); };
   }
   // Lá của người bị treo bay ra giữa bàn, to gấp mấy lần; trả lại chỗ cũ khi tới người kế tiếp.
   function raGiua(j) {
     const e = o('n' + j), m = e?.querySelector('.mla'), l = khoi('ndluoi'); if (!m || NHE.matches || !m.offsetHeight) return; const g = l.getBoundingClientRect(), r = m.getBoundingClientRect(), k = Math.min(g.height * .72 / r.height, g.width * .62 / r.width, 2.9);
-    e.classList.add('giua'); S.bay = [e, m, `translate(${g.x + g.width / 2 - r.x - r.width / 2}px,${g.y + g.height / 2 - r.y - r.height / 2}px) scale(${k})`]; dong(m, [{ transform: 'none' }, { transform: S.bay[2] }], { duration: 460 * NHIP, easing: 'cubic-bezier(.3,.9,.3,1)', fill: 'forwards' });
+    e.classList.add('giua'); S.bay = [e, m, `translate(${g.x + g.width / 2 - r.x - r.width / 2}px,${g.y + g.height / 2 - r.y - r.height / 2}px) scale(${k})`]; dong(m, [{ transform: 'none' }, { transform: S.bay[2] }], { duration: 560 * NHIP, easing: RA, fill: 'forwards' });
   }
-  function veCho() { if (!S.bay) return; const [e, m, t] = S.bay; S.bay = null; e.style.zIndex = 5; m.getAnimations().forEach(a => a.cancel()); const x = dong(m, [{ transform: t }, { transform: 'none' }], { duration: 300 * NHIP, easing: 'ease-in-out' }); const ve = () => { e.classList.remove('giua'); e.style.zIndex = ''; }; if (x) x.onfinish = ve; else ve(); }
+  function veCho() { if (!S.bay) return; const [e, m, t] = S.bay; S.bay = null; e.style.zIndex = 5; m.getAnimations().forEach(a => a.cancel()); const x = dong(m, [{ transform: t }, { transform: 'none' }], { duration: 340 * NHIP, easing: DEU }); const ve = () => { e.classList.remove('giua'); e.style.zIndex = ''; }; if (x) x.onfinish = ve; else ve(); }
   function loMat(j, k) {
     lat('n' + j, 800); const v = k.cuoi[j], soi = laSoi(v), chan = v === 'chandoi', dau = k.goc[j], doi = dau !== k.bai[j].vai;
-    sau(NHE.matches ? 0 : 330, () => {
+    sau(NHE.matches ? 0 : 420, () => {
       noi(`${S.ten(j)} là ${tenLa(k.bai[j])}`, doi ? `Lúc đầu là ${tenLa({ vai: dau })}.` : soi ? 'Bắt đúng rồi!' : chan ? 'Đúng ý họ rồi.' : 'Treo nhầm rồi.', soi ? 'do' : ''); document.body.dataset.lat = soi ? 'soi' : 'nham';
       tieng('do'); tieng(soi ? 'hu' : chan ? 'tim' : 'chet', { tre: 60, to: soi ? .85 : 1 }); rung(j === S.toi ? [120, 60, 260] : soi ? [90] : 40);
-      const l = khoi('ndluoi'); if (soi) dong(l, [0, -7, 6, -4, 3, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 320 });
+      const l = khoi('ndluoi'); if (soi) dong(l, RUNG, { duration: 420 });
     });
   }
   function bat(m, tre = 0) {
@@ -87,10 +92,10 @@ const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
       chet.forEach((j, x) => { const im = x ? 300 : 1000; sau(t, () => { veCho(); document.body.dataset.lat = 'im'; noi(`${S.ten(j)} là…`); raGiua(j); if (!x) { tieng('nhip', { tre: 180 * NHIP }); tieng('nhip', { tre: 700 * NHIP, to: 1.2 }); } }); t += 420 + im; sau(t, () => loMat(j, k)); t += x < chet.length - 1 ? 1700 : 2000; });
       sau(t, veCho); t += 260;
     }
-    sau(t, () => { document.body.dataset.lat = 'het'; noi('Cả bàn lật bài'); [...man().querySelectorAll('[data-o]')].map(e => e.dataset.o).filter(q => !S.lo.has(q)).forEach((q, x) => sau(x * 75, () => { lat(q, 340); tieng('lat', { cao: .9 + x * .05, to: .8 }); })); });
-    t += (n + (m.soGiua || 3)) * 75 + 520; S.han = Date.now() + t * NHIP; sau(t, () => het());
+    sau(t, () => { document.body.dataset.lat = 'het'; noi('Cả bàn lật bài'); [...man().querySelectorAll('[data-o]')].map(e => e.dataset.o).filter(q => !S.lo.has(q)).forEach((q, x) => sau(x * 75, () => { lat(q, 520); tieng('lat', { cao: .9 + x * .05, to: .8 }); })); });
+    t += (n + (m.soGiua || 3)) * 75 + 640; S.han = Date.now() + t * NHIP; sau(t, () => het());
   }
-  function don() { hen.forEach(clearTimeout); hen = []; const e = man(); delete document.body.dataset.lat; e.querySelectorAll('.latchu,.latnet,.lung,.latdem').forEach(x => x.remove()); e.querySelectorAll('.lo,.goi,.giua').forEach(x => { x.classList.remove('lo', 'goi', 'giua'); x.style.zIndex = ''; }); e.querySelectorAll('.mla,[data-k=ndluoi]').forEach(x => x.getAnimations().forEach(a => a.cancel())); }
+  function don() { hen.forEach(clearTimeout); hen = []; const e = man(); delete document.body.dataset.lat; e.querySelectorAll('.latchu,.latnet,.lung,.latdem').forEach(x => x.remove()); e.querySelectorAll('.lo,.goi,.giua,.dangLat').forEach(x => { x.classList.remove('lo', 'goi', 'giua', 'dangLat'); x.style.zIndex = ''; }); e.querySelectorAll('.mla,.mla>img,[data-k=ndluoi]').forEach(x => x.getAnimations().forEach(a => a.cancel())); }
   function het() { don(); S = null; chan.xong(); document.body.classList.add('latxong'); setTimeout(() => document.body.classList.remove('latxong'), 1400); xong(); }
   function tat() { if (S) don(); S = null; }
   const chan = chanCham({ dang: () => !!S, han: () => S.han, het });
