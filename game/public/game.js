@@ -61,7 +61,7 @@ function datCanh() {
   if (vai) { c = soi ? goi ? 'soi' : 'soi2' : 'dem'; toi = (V.pha === 'dem' ? V.viec : V.nd ? V.nd.viec || !V.nd.song[V.toi] : V.hq.thuc) ? .72 : .12; }
   else if (V?.pha === 'ban') { c = 'sang'; toi = .5; }
   else if (V?.pha === 'phieu') toi = .55;
-  else if (treo.dang()) { c = treo.toi() ? 'dem' : 'sang'; toi = treo.toi() ? .74 : .5; }
+  else if (treo.dang()) { c = treo.dem() ? 'dem' : 'sang'; toi = .5; } // trời chỉ đổi khi lớp tối của treo.js đã che kín
   else if (lat.dang()) { c = 'dem'; toi = lat.im() ? .74 : .5; } // trời sập tối trong lúc lật phiếu, có kết quả mới sáng
   else if (V?.nd && V.pha !== 'ket' && V.pha !== 'xem') { c = ['nban', 'nthosan'].includes(V.pha) ? 'sang' : 'chieu'; toi = .5; }
   else if (V?.pha === 'ngay') { c = 'sang'; toi = .5; } else if (V?.pha === 'toi') { c = 'dem'; toi = .5; }

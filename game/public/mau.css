@@ -19,7 +19,7 @@ body.m[data-troi=ngay] .canh{background-color:#e6dec4}
 body.m[data-troi=ngay] .san .cheNd{opacity:.34}
 body.m[data-troi=ngay] .canh .toi{opacity:.06}
 body.m[data-troi=ngay] .canh .am{opacity:0}
-body.m[data-troi=ngay] .canh::after{opacity:1;background:linear-gradient(180deg,#f6efdaa3,#faf3de57 38%,#f2e9ce80 66%,#e8ddc2bd)}
+body.m .canh::after{background:linear-gradient(180deg,#f6efdaa3,#faf3de57 38%,#f2e9ce80 66%,#e8ddc2bd)}body.m[data-troi=ngay] .canh::after{opacity:1}
 /* Đầu trang */
 body.m main{gap:0}
 body.m #dau{position:relative;display:grid;grid-template-columns:48px 1fr 48px;align-items:start;gap:8px;min-height:64px}
@@ -218,9 +218,15 @@ body.m[data-lat=soi] .mng.giua .mla>img{box-shadow:0 0 0 2px #e2553d,0 0 44px #e
 body[data-lat] .latdem{z-index:5}
 .latchu{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;gap:4px;z-index:7}
 .latchu .lon{font-size:clamp(28px,8.4vw,40px)!important;line-height:1.05;text-wrap:balance}.latchu.do .lon{color:#ff8a70!important}.latchu .nho{min-height:1.25em;font-size:18px!important}
-.latchu :is(.lon,.nho){text-shadow:0 0 5px #071312,0 0 12px #071312,0 1px 22px #071312!important}body[data-lat] #canh .trang{opacity:.42;transition:opacity .6s,transform 1.6s}
-.latxong #canh,.latxong #canh *,body.latxong{transition-duration:.3s!important;transition-delay:0s!important}
-#canh::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#0000 30%,#b02a16aa);transition:opacity .9s}[data-lat=soi] #canh::before{opacity:1;transition-duration:.08s}
+.latchu :is(.lon,.nho){text-shadow:0 0 5px #071312,0 0 12px #071312,0 1px 22px #071312!important}body[data-lat] #canh .trang{opacity:.42}
+/* Đang diễn kết quả (lat.js, treo.js) và lúc vừa xong: cây, trăng, sương đứng yên, trời chỉ tối dần rồi sáng dần. Chờ .12s mới đổi, vì lúc đó máy đang bận vẽ màn mới, đổi ngay thì khựng rồi nhảy. */
+:is([data-treo],[data-lat],.latxong)>#canh,:is([data-treo],[data-lat],.latxong)>#canh::after,:is([data-treo],[data-lat],.latxong)>#canh :is(img,.am,.toi){transition:opacity .75s .12s ease-in-out,background-color .75s .12s ease-in-out}
+:is([data-treo],[data-lat],.latxong)>#canh .trai{transform:translateX(-34%)}:is([data-treo],[data-lat],.latxong)>#canh .phai{transform:translateX(34%)}
+:is([data-treo],[data-lat],.latxong)>#canh .trang{transform:none}.latxong>#canh .trang{transition-duration:.45s}
+:is([data-treo],[data-lat],.latxong)>#canh :is(.s1,.s2){animation-play-state:paused}
+:is([data-treo],[data-lat])>#canh[data-canh=dem] .dem{transition:none}.latxong>#canh[data-canh=sang] .dem{transition:opacity 0s .9s}/* trời đêm nằm sẵn dưới trời ngày, trời ngày mờ đi là lộ ra */
+body.latxong{transition:background-color .6s .12s ease-in-out,color .4s ease}
+#canh::before{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,#0000 30%,#b02a16aa);transition:opacity .9s ease-in-out}[data-lat=soi] #canh::before{opacity:1;transition-duration:.5s}
 @media(prefers-reduced-motion:no-preference){.latxong #man>[data-k=ndnhac] .lon{animation:latTo .5s cubic-bezier(.2,1.5,.4,1) both}.latxong .mthang{animation:latTo .45s .25s cubic-bezier(.2,1.7,.4,1) both}.latxong #man>[data-k=ndnut]>.hang{animation:hienChu .4s .3s both}@keyframes latTo{from{opacity:0;transform:scale(1.7)}}}
 /* Kết quả: ai vote ai ghi ngay dưới từng người, và trong khung Diễn biến */
 body.m .mng small.mvote{color:var(--chu);font-weight:500}
@@ -241,7 +247,7 @@ body.m #xemla button.chinh{background:var(--vang);color:#1d1503}
 body[data-treo] #man{pointer-events:none}body[data-treo] #chat{opacity:.25;pointer-events:none;transition:opacity .4s}body[data-treo] #dau .mgio,body[data-treo] #man>:is([data-k=ndnhac],[data-k=ndnut],[data-k=hqday])>*{visibility:hidden}
 body[data-treo] #man :is(.gh,.tay,.giuaban){transition:opacity .35s ease;animation:none}body[data-treo] #man :is(.gh:not(.nan,.tay2),.tay,.giuaban){opacity:.22}body[data-treo] .gh.nan::before{animation:none}
 body[data-treo=du] #man .gh:not(.nan){opacity:.22}body[data-treo=du] .giuaban .nk{visibility:hidden}body.m[data-treo]:not([data-treo=danh]) .gh.nan{box-shadow:0 0 0 3px #e2553d,0 0 34px #e2553dcc}body[data-treo]:not([data-treo=danh],[data-treo=du]) #man :is(.gh,.tay,.giuaban){opacity:.07!important}
-#treo{position:fixed;inset:0;z-index:28;cursor:pointer}#treo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),#0713128c,#071312e6 70%);opacity:0;transition:opacity .45s}#treo[data-treo=danh]::before{opacity:.55}#treo[data-treo=du]::before{opacity:.35}#treo:is([data-treo=im],[data-treo=lat],[data-treo=soi],[data-treo=nham],[data-treo=tiep])::before{opacity:1}#treo.tan{pointer-events:none}
+#treo{position:fixed;inset:0;z-index:28;cursor:pointer}#treo::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),#16332ff5,#0b1c1afa 45%,#061110fc 85%);opacity:0;transition:opacity .6s ease-in-out}/* gần như đặc: nền bên dưới đứng yên, khỏi đổi trời lúc đang lật bài */#treo[data-treo=danh]::before{opacity:.4}#treo[data-treo=du]::before{opacity:.26}#treo:is([data-treo=im],[data-treo=lat],[data-treo=soi],[data-treo=nham],[data-treo=tiep])::before{opacity:1}#treo.tan{pointer-events:none}
 .treola{position:absolute;left:var(--x);top:calc(var(--y) - var(--w)*.75);transform:translateX(-50%);display:flex;gap:10px;opacity:.01}#treo:is([data-treo=im],[data-treo=lat],[data-treo=soi],[data-treo=nham],[data-treo=tiep]) .treola{opacity:1}/* vẽ sẵn chứ không ẩn hẳn, để hình đã giải nén trước khi bay ra */
 .treomot{position:relative;flex:none;width:var(--w);perspective:900px}.treoquay{position:relative;z-index:1;will-change:transform;aspect-ratio:2/3;transform-style:preserve-3d}.treoquay>*{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 0 2px #efc56a55,0 14px 40px #000c}.treoquay>*+*{transform:rotateY(180deg)}
 .treomot b{display:block;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;color:#eef0dc;font:700 16px/1.2 "Alegreya Sans",system-ui,sans-serif}.treomot small{display:block;font-size:15px;font-weight:500;color:#c3ccb6}.treomot small.soi{color:#ff8a70}
@@ -249,7 +255,7 @@ body[data-treo=du] #man .gh:not(.nan){opacity:.22}body[data-treo=du] .giuaban .n
 .treochu{position:absolute;left:var(--x);top:var(--chu);width:min(var(--rong),560px);padding:0 14px;box-sizing:border-box;transform:translateX(-50%);display:grid;gap:4px;justify-items:center;text-align:center;color:#eef0dc;text-shadow:0 0 6px #071312,0 0 14px #071312,0 1px 24px #071312}
 .treochu .lon{font:700 clamp(30px,9vw,46px)/1.05 "Grenze Gotisch",Georgia,serif;text-wrap:balance;overflow-wrap:anywhere}.treochu .nho{min-height:1.25em;font:500 19px/1.25 "Alegreya Sans",system-ui,sans-serif;color:#d5dcc6}.treochu.do .lon{color:#ff8a70}
 .treobay{z-index:31;filter:none}body.m[data-treo] .treobay{visibility:visible}
-[data-treo=soi] #canh::before{opacity:1;transition-duration:.08s}
+#treo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x) var(--y),#0000 25%,#8f24128c);opacity:0;transition:opacity .6s ease-in-out}#treo[data-treo=soi]::after{opacity:1}#treo>*{z-index:1}
 body[data-treo] #man .tay{opacity:.05!important}body.m .labay .lato b{color:#eef0dc}
 /* 2 dấu nguyền: thêm một dấu là chết. Tím từ trên xuống, đập chậm và nhẹ hơn vote vì dấu giữ qua ngày. */
 .gh.ng2{position:relative;isolation:isolate}.gh.ng2::after{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,#7b4fb5 0%,#7b4fb500 70%);box-shadow:0 0 0 2px #8d62c4aa;opacity:.6}

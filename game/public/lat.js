@@ -74,7 +74,7 @@ const taoLat = ({ esc, keu, rung, loa, tenLa, laSoi, ve, xong }) => {
   function veCho() { if (!S.bay) return; const [e, m, t] = S.bay; S.bay = null; e.style.zIndex = 5; m.getAnimations().forEach(a => a.cancel()); const x = dong(m, [{ transform: t }, { transform: 'none' }], { duration: 340 * NHIP, easing: DEU }); const ve = () => { e.classList.remove('giua'); e.style.zIndex = ''; }; if (x) x.onfinish = ve; else ve(); }
   function loMat(j, k) {
     lat('n' + j, 800); const v = k.cuoi[j], soi = laSoi(v), chan = v === 'chandoi', dau = k.goc[j], doi = dau !== k.bai[j].vai;
-    sau(NHE.matches ? 0 : 420, () => {
+    sau(NHE.matches ? 0 : 500, () => {
       noi(`${S.ten(j)} là ${tenLa(k.bai[j])}`, doi ? `Lúc đầu là ${tenLa({ vai: dau })}.` : soi ? 'Bắt đúng rồi!' : chan ? 'Đúng ý họ rồi.' : 'Treo nhầm rồi.', soi ? 'do' : ''); document.body.dataset.lat = soi ? 'soi' : 'nham';
       tieng('do'); tieng(soi ? 'hu' : chan ? 'tim' : 'chet', { tre: 60, to: soi ? .85 : 1 }); rung(j === S.toi ? [120, 60, 260] : soi ? [90] : 40);
       const l = khoi('ndluoi'); if (soi) dong(l, RUNG, { duration: 420 });

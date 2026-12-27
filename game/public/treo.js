@@ -39,8 +39,8 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
     const moi = H.nk.slice(Math.max(0, H.nk.length - (H.nkN - c.nkN))), ds = moi.filter(x => x.t === 'chet'), khong = moi.find(x => x.t === 'khongchet'), vi = ds[0]?.vi || khong?.vi; if (!vi) return false;
     const het = m.pha === 'ket', chet = ds.map(x => x.i), hu = moi.some(x => x.t === 'hu'), n = demCuoi ? null : nuocCuoi(moi), song = c.ai.map(x => x.song), luc = Date.now(), vai = j => het ? H.vaiHet[j] : null, laSoi = j => het && VAIHQ[H.vaiHet[j]][1] === 'soi', coSoi = chet.some(laSoi);
     const dich = ['nhieuvote', 'hoa', 'boctham', 'cungchet'].includes(vi) ? nhieuNhat(H, song) : chet;
-    S = { cu, toi: m.toi, nguoi: m.nguoi, tay: H.tay, ai: c.ai, chet, nan: new Set(vi === 'duvote' || vi === 'phuthuy' || vi === 'quantoa' ? chet : []), lam: new Set(n ? [n.ai, n.tu] : []), luc, buoc: 'danh', e: document.createElement('div') }; S.e.id = 'treo'; S.e.setAttribute('role', 'status');
-    S.e.innerHTML = `<div class="treola">${chet.map(j => `<div class="treomot${laSoi(j) ? ' lasoi' : ''}" data-j="${j}"><div class="treoquay"><img alt="" src="${TRANH.lung}"><img alt="" src="${TRANH[vai(j) || 'lung']}"></div>${chet.length > 1 ? `<b>${T(j)}</b>` : ''}</div>`).join('')}</div><div class="treochu"></div>`; document.body.append(S.e); buoc(demCuoi ? 'im' : 'danh'); S.e.querySelectorAll('.treoquay img').forEach(veSan);
+    S = { cu, toi: m.toi, nguoi: m.nguoi, tay: H.tay, ai: c.ai, chet, nan: new Set(vi === 'duvote' || vi === 'phuthuy' || vi === 'quantoa' ? chet : []), lam: new Set(n ? [n.ai, n.tu] : []), demCuoi, luc, buoc: 'danh', e: document.createElement('div') }; S.e.id = 'treo'; S.e.setAttribute('role', 'status');
+    S.e.innerHTML = `<div class="treola">${chet.map(j => `<div class="treomot${laSoi(j) ? ' lasoi' : ''}" data-j="${j}"><div class="treoquay"><img alt="" src="${TRANH.lung}"><img alt="" src="${TRANH[vai(j) || 'lung']}"></div>${chet.length > 1 ? `<b>${T(j)}</b>` : ''}</div>`).join('')}</div><div class="treochu"></div>`; document.body.append(S.e); buoc(demCuoi ? 'im' : 'danh'); sau(demCuoi ? 0 : 600, () => S.e.querySelectorAll('.treoquay img').forEach(veSan)); // lúc lá đang dừng giữa bàn, máy rảnh
     let t = 60;
     // 1. Lá quyết định. Sói Hú thì lá vừa đánh về chỗ trước, rồi Sói Hú hiện ra.
     if (n) {
@@ -67,14 +67,16 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
         S.e.querySelectorAll('.treoquay').forEach((l, k) => { const b = cho[k], r = giuaO(l.parentNode); dong(l, b && r ? [{ transform: `translate(${b[0] - r[0]}px,${b[1] - r[1]}px) scale(${b[2] / r[2] * .7})`, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620 * NHIP, easing: RA }); });
       }); t += 1600;
       // 4. Lật, hoặc nhấc lên rồi úp lại.
-      const quay = (khung, dai, easing = 'linear') => S.e.querySelectorAll('.treoquay').forEach(l => dong(l, khung, { duration: dai * NHIP, easing }));
+      const quay = (khung, dai, easing = 'linear') => S.e.querySelectorAll('.treoquay').forEach(l => { S.quay = dong(l, khung, { duration: dai * NHIP, easing }); });
+      // Máy đứng hình một lúc thì lá quay trễ hơn đồng hồ: chờ lá ngửa quá nửa rồi mới nói vai.
+      const khiNgua = f => { const a = S.quay; if (a?.playState === 'running' && a.currentTime < LAT * NHIP * .56) sau(25, () => khiNgua(f)); else f(); };
       if (het) {
-        sau(t, () => { buoc('lat'); keu('lat', { cao: .8 }); quay(mau(32, t => ({ transform: `scale(${(1 + .07 * Math.sin(t * Math.PI) ** 2).toFixed(4)}) rotateY(${(90 - 90 * Math.cos(t * Math.PI)).toFixed(2)}deg)` })), LAT); S.e.querySelector('.treochu .nho').textContent = ''; }); t += LAT * .5; // mặt lá vừa hiện ra thì mới nói là ai
-        sau(t, () => {
+        sau(t, () => { buoc('lat'); keu('lat', { cao: .8 }); quay(mau(32, t => ({ transform: `scale(${(1 + .07 * Math.sin(t * Math.PI) ** 2).toFixed(4)}) rotateY(${(90 - 90 * Math.cos(t * Math.PI)).toFixed(2)}deg)` })), LAT); S.e.querySelector('.treochu .nho').textContent = ''; }); t += LAT * .62; // mặt lá vừa hiện ra thì mới nói là ai
+        sau(t, () => khiNgua(() => {
           buoc(coSoi ? 'soi' : 'nham'); ve(); keu(coSoi ? 'hu' : 'chet', { to: coSoi ? .85 : 1 }); rung(chet.includes(m.toi) ? [120, 60, 260] : 80); const v = vai(chet[0]), hetSoi = m.kq.ketQua === 'Dân thắng', nham = ['phuthuy', 'vuotsoi', 'soitrang'].includes(vi) ? '' : 'Treo nhầm rồi.';
           if (chet.length === 1) noi(`${T(chet[0])} là ${VAIHQ[v][0]}`, v === 'soi' ? hetSoi ? 'Con Sói cuối cùng!' : '' : v === 'thiensu' && !hetSoi && nham ? 'Thiên Sứ chết thì Dân thua.' : v === 'phanboi' ? '' : nham, coSoi ? 'do' : '');
           else { for (const e of S.e.querySelectorAll('.treomot')) e.querySelector('b').insertAdjacentHTML('beforeend', `<small class="${laSoi(+e.dataset.j) ? 'soi' : ''}">${VAIHQ[vai(+e.dataset.j)][0]}</small>`); noi(coSoi ? hetSoi ? 'Hết Sói rồi' : 'Có Sói trong đó' : 'Treo nhầm rồi', '', coSoi ? 'do' : ''); }
-        }); t += LAT * .5 + NGUA;
+        })); t += LAT * .38 + NGUA;
       } else {
         sau(t, () => { quay(mau(28, t => ({ transform: `rotateY(${(38 * Math.sin(t * Math.PI) ** 2).toFixed(2)}deg)` })), 880); keu('lat', { to: .6, cao: .8 }); }); t += 880;
         sau(t, () => { buoc('tiep'); keu('bo'); keu('dem', { tre: 80 }); noi('Ván chưa hết', chet.length > 1 ? 'Vai của họ giữ kín tới cuối ván.' : `Vai của ${T(chet[0], true)} giữ kín tới cuối ván.`); }); t += 1800;
@@ -92,5 +94,5 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
   function ap() { if (!S) return; for (const e of document.querySelectorAll('.gh')) { const i = +e.dataset.x; e.classList.toggle('nan', S.nan.has(i)); e.classList.toggle('tay2', S.lam.has(i)); } }
   const chan = chanCham({ dang: () => !!S, han: () => S.han, het: xongTreo });
   addEventListener('resize', () => { if (S) dat(); });
-  return { bat, tat, ap, canh, dang: () => !!S, toi: () => !!S && !['danh', 'du'].includes(S.buoc), im: () => ['im', 'lat', 'tiep'].includes(S?.buoc) };
+  return { bat, tat, ap, canh, dang: () => !!S, toi: () => !!S && !['danh', 'du'].includes(S.buoc), dem: () => !!S && (S.demCuoi || S.buoc === 'tiep'), im: () => ['im', 'lat', 'tiep'].includes(S?.buoc) };
 };
