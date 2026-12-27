@@ -4,8 +4,8 @@
 // Trong lúc diễn, bàn vẫn vẽ theo tin cũ (xem canh()), nên tin mới đã sang đêm hay hết ván mà màn chưa nhảy.
 const taoTreo = ({ esc, keu, rung, ve, xong }) => {
   let S = null, hen = [], dang = []; const NHE = matchMedia('(prefers-reduced-motion:reduce)'), ghe = j => document.querySelector(`.gh[data-x="${j}"]`);
-  const LAT = 1050, NGUA = 2100; // lá lật bao lâu, để ngửa bao lâu (user thấy 0,5 giây là nhanh)
-  const sau = (ms, f) => hen.push(setTimeout(() => { if (S) f(); }, ms)), giuaO = e => { const r = e?.getBoundingClientRect(); return r?.width ? [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height] : null; };
+  const LAT = 1050, NGUA = 2100; // lá lật bao lâu, để ngửa bao lâu, chưa nhân NHIP (lat.js)
+  const sau = (ms, f) => hen.push(setTimeout(() => { if (S) f(); }, ms * NHIP)), giuaO = e => { const r = e?.getBoundingClientRect(); return r?.width ? [r.x + r.width / 2, r.y + r.height / 2, r.width, r.height] : null; };
   const dong = (e, khung, kieu) => { if (NHE.matches || !e) return null; const a = e.animate(khung, kieu); dang.push(a); return a; };
   const o = ([x, y], k = 1, r = 0) => `translate(${x}px,${y}px) translate(-50%,-50%) scale(${k}) rotate(${r}deg)`, T = (i, giua) => i === S.toi ? giua ? 'bạn' : 'Bạn' : esc(S.nguoi[i].ten), noiTen = ds => ds.map((j, k) => T(j, k > 0)).join(', ').replace(/, ([^,]*)$/, ' và $1');
   // Nước vừa đánh: lá nào, của ai, từ đâu bay tới đâu. den: số ghế, hoặc 'bo' là chồng bỏ.
@@ -28,7 +28,7 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
   function bay(la, tu, den, dai) {
     S.la?.remove(); const a = giuaO(tu === 'rut' ? document.querySelector('.chong.rut') : tu === S.toi && document.querySelector('.tay') || ghe(tu)), b = den === null ? null : giuaO(den === 'bo' ? document.querySelector('.chong.bo') : ghe(den)), g = [S.san.x, S.san.y]; if (!a || NHE.matches) return;
     const e = S.la = document.createElement('div'), k = S.san.w / 118 * .92; e.className = 'labay treobay'; e.innerHTML = `<div class="lato"><img alt="" src="${LATO(la)}">${DAULUC(la)}<b>${LAHQ[la][0]}</b></div>`; document.body.append(e);
-    dong(e, [{ transform: o(a, .25, -14), opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: o(g, k), opacity: 1, offset: .26, easing: 'linear' }, { transform: o(g, k * 1.05, -2), opacity: 1, offset: .8, easing: 'cubic-bezier(.6,0,.9,.5)' }, b ? { transform: o(b, b[2] / 118 * .8, 3), opacity: 1 } : { transform: o(g, k * 1.2), opacity: 0 }], { duration: dai, fill: 'both' });
+    dong(e, [{ transform: o(a, .25, -14), opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' }, { transform: o(g, k), opacity: 1, offset: .26, easing: 'linear' }, { transform: o(g, k * 1.05, -2), opacity: 1, offset: .8, easing: 'cubic-bezier(.6,0,.9,.5)' }, b ? { transform: o(b, b[2] / 118 * .8, 3), opacity: 1 } : { transform: o(g, k * 1.2), opacity: 0 }], { duration: dai * NHIP, fill: 'both' });
   }
   function bat(cu, m, tre = 0) {
     tat(); const H = m.hq, c = cu?.hq; if (!c || document.hidden || tre > 2500) return false; const demCuoi = cu.pha === 'toi' && m.pha === 'ket'; if (cu.pha !== 'ngay' && !demCuoi) return false;
@@ -41,7 +41,7 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
     // 1. Lá quyết định. Sói Hú thì lá vừa đánh về chỗ trước, rồi Sói Hú hiện ra.
     if (n) {
       const chinh = !hu && n.den !== 'bo' && ['duvote', 'phuthuy', 'quantoa'].includes(vi), dai = chinh ? 1240 : 1000, len = n.den === 'bo' ? n.len : n.den;
-      sau(t, () => { noi(n.xu ? `Quan Tòa ${T(n.ai, true)}` : `${T(n.ai)} ${n.chu} ${LAHQ[n.la][0]}`, len === undefined ? '' : n.xu ? `xử ${len === n.ai ? 'chính mình' : T(len, true)}` : `lên ${len === n.ai && n.chu === 'đánh' ? 'chính mình' : T(len, true)}`); keu('danh', { cao: .85 }); if (chinh) keu('nhip', { tre: 480 }); bay(n.la, n.tu, n.den, dai); }); t += dai;
+      sau(t, () => { noi(n.xu ? `Quan Tòa ${T(n.ai, true)}` : `${T(n.ai)} ${n.chu} ${LAHQ[n.la][0]}`, len === undefined ? '' : n.xu ? `xử ${len === n.ai ? 'chính mình' : T(len, true)}` : `lên ${len === n.ai && n.chu === 'đánh' ? 'chính mình' : T(len, true)}`); keu('danh', { cao: .85 }); if (chinh) keu('nhip', { tre: 480 * NHIP }); bay(n.la, n.tu, n.den, dai); }); t += dai;
       if (!chinh) sau(t, () => { S.la?.remove(); S.ai = H.ai; ve(); keu('bo'); });
     }
     if (hu) { sau(t, () => { S.lam = new Set(); ve(); keu('hu', { to: .85 }); rung([90, 60, 160]); noi('Sói Hú', 'Hết ngày. Ai nhiều vote nhất thì chết.', 'do'); bay('soihu', 'rut', null, 1900); }); t += 1900; }
@@ -59,11 +59,11 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
     else {
       // 3. Tối hẳn, nhạc tắt, lá vai úp bay từ ghế ra giữa. Hai nhịp tim rồi im.
       sau(t, () => {
-        const cho = chet.map(j => giuaO(ghe(j))); buoc('im'); ve(); noi(chet.length > 3 ? `${chet.length} người chết` : `${noiTen(chet)} chết`, demCuoi ? vi === 'soitrang' ? 'Dính Sói Trắng trong đêm.' : 'Nhận Vuốt Sói trong đêm.' : 'Sói hay Dân?'); keu('bo'); keu('nhip', { tre: 260 }); keu('nhip', { tre: 860, to: 1.2 });
-        S.e.querySelectorAll('.treoquay').forEach((l, k) => { const b = cho[k], r = giuaO(l.parentNode); dong(l, b && r ? [{ transform: `translate(${b[0] - r[0]}px,${b[1] - r[1]}px) scale(${b[2] / r[2] * .7})`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460, easing: 'cubic-bezier(.3,.9,.3,1)' }); });
+        const cho = chet.map(j => giuaO(ghe(j))); buoc('im'); ve(); noi(chet.length > 3 ? `${chet.length} người chết` : `${noiTen(chet)} chết`, demCuoi ? vi === 'soitrang' ? 'Dính Sói Trắng trong đêm.' : 'Nhận Vuốt Sói trong đêm.' : 'Sói hay Dân?'); keu('bo'); keu('nhip', { tre: 260 * NHIP }); keu('nhip', { tre: 860 * NHIP, to: 1.2 });
+        S.e.querySelectorAll('.treoquay').forEach((l, k) => { const b = cho[k], r = giuaO(l.parentNode); dong(l, b && r ? [{ transform: `translate(${b[0] - r[0]}px,${b[1] - r[1]}px) scale(${b[2] / r[2] * .7})`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }] : [{ transform: 'scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 460 * NHIP, easing: 'cubic-bezier(.3,.9,.3,1)' }); });
       }); t += 1600;
       // 4. Lật, hoặc nhấc lên rồi úp lại.
-      const quay = (khung, dai) => S.e.querySelectorAll('.treoquay').forEach(l => dong(l, khung, { duration: dai, easing: 'cubic-bezier(.5,0,.3,1)' }));
+      const quay = (khung, dai) => S.e.querySelectorAll('.treoquay').forEach(l => dong(l, khung, { duration: dai * NHIP, easing: 'cubic-bezier(.5,0,.3,1)' }));
       if (het) {
         sau(t, () => { buoc('lat'); keu('lat', { cao: .8 }); quay([{ transform: 'rotateY(0)' }, { transform: 'rotateY(190deg)', offset: .85 }, { transform: 'rotateY(180deg)' }], LAT); S.e.querySelector('.treochu .nho').textContent = ''; }); t += LAT * .55; // mặt lá vừa hiện ra thì mới nói là ai
         sau(t, () => {
@@ -76,7 +76,7 @@ const taoTreo = ({ esc, keu, rung, ve, xong }) => {
         sau(t, () => { buoc('tiep'); keu('bo'); keu('dem', { tre: 80 }); noi('Ván chưa hết', chet.length > 1 ? 'Vai của họ giữ kín tới cuối ván.' : `Vai của ${T(chet[0], true)} giữ kín tới cuối ván.`); }); t += 1800;
       }
     }
-    S.han = luc + t; sau(t, () => het_(false)); return true;
+    S.han = luc + t * NHIP; sau(t, () => het_(false)); return true;
   }
   function don() { hen.forEach(clearTimeout); hen = []; dang.forEach(a => a.cancel()); dang = []; S.e.remove(); S.la?.remove(); delete document.body.dataset.treo; }
   function het_(som) { const con = S.han - Date.now(); don(); S = null; boQua.xong(); document.body.classList.add('latxong'); setTimeout(() => document.body.classList.remove('latxong'), 1400); xong(som ? Math.max(0, con) : 0); }
