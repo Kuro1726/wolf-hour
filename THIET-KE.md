@@ -127,7 +127,7 @@ Diễn biến, theo [trang luật của Ludos](https://ludosgames.vn/luat-choi-m
 - Hết đêm thì gom hết bài Day trước mặt, trên tay và bài đã bỏ, xào lại, rồi trộn 9 lá với Sói Hú để dưới đáy. Người còn sống được chia bài mới, không giữ bài qua đêm.
 - Dấu Trăng và Cursed giữ qua ngày. Các dấu khác trả về.
 - Người chết không lộ vai và không được nói cho tới hết ván. Bản hộp để người chết đầu tiên làm quản trò; trong game app làm thay.
-- Đủ 7 vote thì diễn từng bước (`game/public/treo.js`, khoảng 5,7 giây, máy chủ cộng thêm `hqTreo` vào giờ đêm). Lá vai chỉ lật khi cú treo làm hết ván; ván còn tiếp thì giữ úp. Trang bấm thử: `node game/mau/ve-treo.mjs <thư mục>`.
+- Có người chết thì diễn từng bước (`game/public/treo.js`, 6 tới 9 giây, máy chủ cộng thêm `hqTreo`, `hqTreoHu` vào giờ đêm): đủ 7 vote, 3 dấu nguyền, Sói Hú, Quan Tòa, người chết đêm cuối. Lá vai chỉ lật khi ván hết; ván còn tiếp thì giữ úp. Ghế 5, 6 vote ửng đỏ, 2 dấu nguyền ửng tím. Trang bấm thử: `node game/mau/ve-treo.mjs <thư mục>`.
 - Số lá từng loại: tìm lại ngày 25/12/2026 vẫn không có nguồn nào ghi.
 
 ### Bảng lá bài

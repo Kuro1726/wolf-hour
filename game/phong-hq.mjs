@@ -37,8 +37,8 @@ function dongBo(p, now, rng) {
     Object.assign(p, { pha: 'ket', han: null, mayLuc: null }); return;
   }
   p.pha = g.pha === 'dem' ? 'toi' : 'ngay'; const doi = cu !== p.pha || co('ngay');
-  const treo = moi.some(x => x.t === 'chet' && x.vi === 'duvote') ? GIO.hqTreo : 0; p.treo = treo; // màn đang diễn vote thứ 7
-  if (p.pha === 'toi' && !g.cho) { p.san = p.nguoi.map((x, i) => x.may || !g.song[i]); p.han = now + (p.tap ? GIO.tapToi : GIO.toi) + treo; f = `hq-${co('hu') ? 'hu' : 'toi'}-${co('chet') ? 'chet' : 'khong'}`; }
+  const treo = cu === 'ngay' && p.pha === 'toi' ? co('hu') ? GIO.hqTreoHu : GIO.hqTreo : 0; p.treo = treo; // màn đang diễn ai chết (public/treo.js)
+  if (p.pha === 'toi' && !g.cho) { p.san = p.nguoi.map((x, i) => x.may || !g.song[i]); p.han = now + (p.tap ? GIO.tapToi : GIO.toi) + treo; f = `hq-toi-${co('chet') ? 'chet' : 'khong'}`; }
   else p.han = now + luot(p) + (doi ? cu === 'hnhan' ? GIO.hqDau : GIO.sang : 0);
   if (g.cho?.loai === 'quantoa') f = 'hq-quantoa'; if (g.cho?.loai === 'cobe') f = 'hq-cobe';
   const them = g.them && co('cuoptrang') ? GIO.hqThem : 0; if (them) { f = 'hq-cuoptrang'; p.han += them; } // chờ lời dẫn đọc xong
